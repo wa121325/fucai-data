@@ -489,8 +489,6 @@
     position:relative; z-index:2;
   }
   td.gtHi > div:first-of-type{ color:#fde047 !important; text-shadow:0 0 6px rgba(253,224,71,.9); }
-  .plChip{padding:4px 11px;border:1px solid #c7c0b0;border-radius:999px;background:#faf9f6;font-size:12px;cursor:pointer;}
-  .plChip:hover{border-color:#2b2520;}
   footer.credit{
     text-align:center;
     font-size:12px;
@@ -1175,17 +1173,14 @@
           <span>🔁 连续运行</span>
           <input type="number" id="plRepeat" min="1" max="50" value="1" style="width:68px;padding:6px 8px;border:1px solid #d8d3c5;border-radius:8px;font-size:14px;">
           <span>次</span>
-          <span id="plRepeatChips" style="display:inline-flex;gap:5px;">
-            <button type="button" class="plChip" data-n="1">1</button><button type="button" class="plChip" data-n="4">4</button><button type="button" class="plChip" data-n="5">5</button><button type="button" class="plChip" data-n="8">8</button>
-          </span>
         </div>
         <label style="display:block;font-size:12px;margin-bottom:4px;"><input type="checkbox" id="plOnce" checked> <b>ML、DL 只跑 1 次</b>：第 1 次按勾选的步骤跑（如 ML→DL→RL），第 2 次起<b>只跑 RL</b>（这样 RL 共跑 N 次）</label>
         <label style="display:block;font-size:12px;margin-bottom:6px;"><input type="checkbox" id="plCont"> 某一次失败，也继续跑后面的（不勾选则失败就停下）</label>
-        <div style="font-size:11px;color:#888;margin-bottom:8px;">次数大于 1 时：发出第 1 次，等它在 GitHub 上跑完，再自动发第 2 次……直到全部跑完。需要保持本页面开着；中途关掉页面，重新打开会自动接着排。</div>
+        <div style="font-size:11px;color:#888;margin-bottom:8px;">次数大于 1 时：只向 GitHub 发<b>一次</b>指令，之后由 GitHub 云端一轮接一轮自动跑完，<b>关掉网页、关电脑都不影响</b>。需要把配套的 nightly.yml 上传到仓库的 .github/workflows/ 里。</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="plRunBtn">🚀 启动所选</button>
           <button class="btn secondary" id="plStatusBtn">🔄 查看最近一次运行</button>
-          <button class="btn ghost" id="plStopBtn" style="display:none;width:auto;">⏹ 停止队列</button>
+          <button class="btn ghost" id="plStopBtn" style="display:none;width:auto;">⏹ 停止全部</button>
         </div>
         <div class="status" id="plStatus" style="margin-top:8px;"></div>
         <div id="plQueue" style="margin-top:6px;font-size:13px;"></div>
@@ -6517,7 +6512,7 @@ renderScanTable();
     ls.set('fucaiPipelineSel',JSON.stringify({ml,dl,rl}));
     const N=Math.max(1,Math.min(50,parseInt($('plRepeat').value,10)||1));
     ls.set('fucaiPipelineRepeat',String(N)); ls.set('fucaiPipelineCont',$('plCont').checked?'1':''); ls.set('fucaiPipelineOnce',$('plOnce').checked?'1':'0');
-    if(N>1){ await startQueue(ml,dl,rl,N); return; }
+    if(N>1){ await startChain(ml,dl,rl,N); return; }
     const names=[ml&&'ML',dl&&'DL',rl&&'RL'].filter(Boolean).join(' → ');
     if(!confirm(`确定启动：${names} ？`+(dl?'\n\nDL 大约要跑 1.7 小时。':''))) return;
     const btn=$('plRunBtn'); btn.disabled=true;
@@ -6529,103 +6524,98 @@ renderScanTable();
     }catch(e){ setSt('启动失败：'+e.message,'err'); }
     btn.disabled=false;
   });
-  /* ═══ 连续运行 N 次（队列）：一次跑完才发下一次；进度存在本机，关页面后重开能接着排 ═══ */
-  const QKEY='fucaiPipelineQueue';
-  let Q=null, qBusy=false;
-  try{ Q=JSON.parse(ls.get(QKEY)||'null'); }catch(e){ Q=null; }
-  const qSave=()=>ls.set(QKEY, Q?JSON.stringify(Q):'');
-  const stepName=st=>[st.ml&&'ML',st.dl&&'DL',st.rl&&'RL'].filter(Boolean).join('→');
-  const stepsFor=k=>{ const only=Q.once && k>0; return {ml:only?false:Q.ml, dl:only?false:Q.dl, rl:Q.rl}; };   // once：第2次起只跑RL
-  const qSleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function qWait(ms){ const end=Date.now()+ms; while(Date.now()<end && Q && Q.active) await qSleep(1000); }   // 按真实时间等，后台标签页被降频也不会拖长
-  async function findNewRun(t0){
-    const j=await api('GET',`/actions/workflows/${WF}/runs?event=workflow_dispatch&per_page=10`);
-    return (j.workflow_runs||[]).filter(r=>new Date(r.created_at).getTime()>=t0-15000)[0]||null;
+  /* ═══ 连续运行 N 次：只发一次指令，由 GitHub 云端（nightly.yml 里的 next 任务）一轮接一轮自动跑完 ═══
+     这里的代码只负责：发出第 1 轮、显示进度、需要时一键停止。关掉页面不影响云端继续跑。 */
+  const CKEY='fucaiPipelineChain';
+  let C=null, cTimer=null;
+  try{ C=JSON.parse(ls.get(CKEY)||'null'); }catch(e){ C=null; }
+  const cSave=()=>ls.set(CKEY, C?JSON.stringify(C):'');
+  async function chainRuns(){
+    const j=await api('GET',`/actions/workflows/${WF}/runs?event=workflow_dispatch&per_page=60`);
+    return (j.workflow_runs||[]).filter(r=>new Date(r.created_at).getTime()>=C.t0-15000)
+      .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   }
-  function qRender(){
+  /* 刷新进度；返回 true 表示这一串已经结束 */
+  async function chainRender(){
     const el=$('plQueue'), lst=$('plQueueList'), stop=$('plStopBtn'), run=$('plRunBtn');
-    if(!el) return;
-    if(!Q){ el.textContent=''; lst.innerHTML=''; stop.style.display='none'; run.disabled=false; return; }
-    const cur=Math.min(Q.done+1,Q.total);
-    el.innerHTML = Q.active
-      ? `📋 队列进行中：第 <b>${cur}</b>/${Q.total} 次${Q.what?`（本次跑：${Q.what}）`:''}（已完成 ${Q.done}：成功 ${Q.ok}、失败 ${Q.fail}）`
-      : `📋 队列已结束：完成 ${Q.done}/${Q.total} 次（成功 ${Q.ok}、失败 ${Q.fail}）`;
-    lst.innerHTML = (Q.results||[]).map(x=>`第${x.n}次${x.what?`（${x.what}）`:''}　${({success:'✅ 成功',failure:'❌ 失败',cancelled:'⛔ 已取消',timed_out:'⌛ 超时'}[x.c]||x.c)}　#${x.num}　${bj(x.t)}　<a href="${x.url}" target="_blank" rel="noopener">详情</a>`).join('<br>');
-    stop.style.display = Q.active ? '' : 'none';
-    run.disabled = !!Q.active;
+    if(!C){ el.textContent=''; lst.innerHTML=''; stop.style.display='none'; run.disabled=false; return true; }
+    const runs=await chainRuns();
+    const okN=runs.filter(r=>r.conclusion==='success').length;
+    const failN=runs.filter(r=>r.status==='completed' && r.conclusion!=='success').length;
+    const active=runs.some(r=>r.status!=='completed');
+    const last=runs[runs.length-1];
+    const idle = last ? (Date.now()-new Date(last.updated_at).getTime()) : (Date.now()-C.t0);
+    // 结束条件：没有在跑的，并且（已跑满 N 轮，或最后一轮结束后 3 分钟都没有下一轮出现＝接力已停止）
+    const finished = !active && (runs.length>=C.N || idle>180000);
+    el.innerHTML = finished
+      ? `📋 连续运行已结束：共 ${runs.length}/${C.N} 轮（成功 ${okN}、失败 ${failN}）`
+      : `📋 云端连续运行中：已发出 <b>${runs.length}</b>/${C.N} 轮（成功 ${okN}、失败 ${failN}）${active?'，当前轮进行中':'，等待下一轮…'}　<span style="color:#888;">（可以关闭网页）</span>`;
+    lst.innerHTML = runs.map((r,i)=>{
+      const what = i===0 ? C.names : (C.once ? 'RL' : C.names);
+      return `第${i+1}轮（${what}）　${stTxt(r)}　#${r.run_number}　${bj(r.created_at)}　<a href="${r.html_url}" target="_blank" rel="noopener">详情</a>`;
+    }).join('<br>');
+    if(!finished && !runs.length && idle>180000){ el.innerHTML='📋 发出指令 3 分钟了还没看到新的运行，请到 GitHub 的 Actions 页确认。'; }
+    stop.style.display = finished ? 'none' : '';
+    run.disabled = !finished;
+    if(finished && !C.done){ C.done=true; cSave(); }
+    return finished;
   }
-  function qEnd(msg, cls){ if(Q){ Q.active=false; Q.inflight=false; qSave(); } setSt(msg, cls); qRender(); }
-  async function startQueue(ml,dl,rl,N){
-    if(Q && Q.active){ setSt('已经有一个队列在运行了','err'); return; }
-    const names=[ml&&'ML',dl&&'DL',rl&&'RL'].filter(Boolean).join(' → ');
+  function chainPoll(){
+    clearInterval(cTimer);
+    const tick=async()=>{ try{ if(await chainRender()) clearInterval(cTimer); }catch(e){} };
+    tick(); cTimer=setInterval(tick,30000);
+  }
+  async function startChain(ml,dl,rl,N){
+    if(C && !C.done){ setSt('上一串连续运行还没结束，请先等它跑完或点「停止全部」','err'); return; }
+    const names=[ml&&'ML',dl&&'DL',rl&&'RL'].filter(Boolean).join('→');
+    const once=$('plOnce').checked && rl && (ml||dl), cont=$('plCont').checked;   // 只有勾了 RL 且还勾了 ML/DL，"只跑一次"才有意义
     try{
       const cur=await latest();
-      if(cur && cur.status!=='completed' && !confirm(`GitHub 上还有一次运行没跑完（${stTxt(cur)}）。\n仍要启动队列吗？它可能和队列的第 1 次同时在跑。`)) return;
+      if(cur && cur.status!=='completed' && !confirm(`GitHub 上还有一次运行没跑完（${stTxt(cur)}）。\n仍要启动吗？新的一轮会排在它后面等待。`)) return;
     }catch(e){ setSt('查询失败：'+e.message,'err'); return; }
-    const once = $('plOnce').checked && rl && (ml||dl);        // 只有勾了 RL 且还勾了 ML/DL，"只跑一次"才有意义
     const dlRuns = !dl ? 0 : (once ? 1 : N);
     const hrs = dl ? `\n\nDL 约 1.7 小时/次，共跑 ${dlRuns} 次，仅 DL 就约 ${(dlRuns*1.7).toFixed(1)} 小时。` : '';
     const plan = once
-      ? `第 1 次：${names}\n第 2～${N} 次：只跑 RL\n（RL 共 ${N} 次；${[ml&&'ML',dl&&'DL'].filter(Boolean).join('、')} 各只跑 1 次）`
-      : `每次都跑：${names}，共 ${N} 次`;
-    if(!confirm(`确定连续运行？\n\n${plan}\n\n每次跑完才会开始下一次；需要保持本页面开着（中途关闭，重新打开会自动接着排）。`+hrs)) return;
-    Q={total:N, done:0, ok:0, fail:0, ml, dl, rl, once, cont:$('plCont').checked, active:true, inflight:false, t0:0, runId:0, results:[], started:Date.now()};
-    qSave(); $('plJobs').textContent=''; qRender(); queueLoop();
-  }
-  async function queueLoop(){
-    if(qBusy) return; qBusy=true; qRender();
+      ? `第 1 轮：${names}\n第 2～${N} 轮：只跑 RL\n（RL 共 ${N} 次；${[ml&&'ML',dl&&'DL'].filter(Boolean).join('、')} 各只跑 1 次）`
+      : `每轮都跑：${names}，共 ${N} 轮`;
+    if(!confirm(`确定启动云端连续运行？\n\n${plan}\n某一轮失败时：${cont?'继续跑后面的':'停止'}\n\n发出后由 GitHub 云端一轮接一轮自动跑，可以关掉网页和电脑。`+hrs)) return;
+    const btn=$('plRunBtn'); btn.disabled=true;
     try{
-      while(Q && Q.active && Q.done<Q.total){
-        // ① 发出本次启动请求（若是重开页面接着排：上一次的请求已发出，就不重发）
-        if(!Q.inflight){
-          const t0=Date.now(), st=stepsFor(Q.done);
-          try{ await api('POST',`/actions/workflows/${WF}/dispatches`,{ref:'main',inputs:{run_ml:String(st.ml),run_dl:String(st.dl),run_rl:String(st.rl)}}); }
-          catch(e){ qEnd(`第 ${Q.done+1} 次启动失败：${e.message}`,'err'); break; }
-          Q.t0=t0; Q.inflight=true; Q.runId=0; Q.what=stepName(st); qSave(); qRender();
-          setSt(`✓ 已发出第 ${Q.done+1}/${Q.total} 次启动请求（${Q.what}），等待 GitHub 创建运行…`,'ok');
-        }
-        // ② 找到这次对应的运行
-        if(!Q.runId){
-          for(let i=0;i<12 && Q.active && !Q.runId;i++){
-            await qWait(4000);
-            try{ const r=await findNewRun(Q.t0); if(r){ Q.runId=r.id; qSave(); } }catch(e){}
-          }
-          if(!Q.runId){ if(Q.active) qEnd(`第 ${Q.done+1} 次：发出请求后一直没看到新的运行，已停止。请到 GitHub 的 Actions 页看看。`,'err'); break; }
-        }
-        // ③ 等它跑完（每 20 秒看一次；网络抖动就下次再看）
-        let run=null;
-        while(Q && Q.active){
-          try{ run=await api('GET',`/actions/runs/${Q.runId}`); await showRun(run); qRender(); if(run.status==='completed') break; }catch(e){}
-          await qWait(20000);
-        }
-        if(!Q || !Q.active || !run || run.status!=='completed') break;
-        Q.done++; const good=run.conclusion==='success'; good?Q.ok++:Q.fail++;
-        Q.results.push({n:Q.done, c:run.conclusion, url:run.html_url, num:run.run_number, t:run.created_at, what:Q.what||''});
-        Q.inflight=false; Q.runId=0; qSave(); qRender();
-        if(!good && !Q.cont){ qEnd(`第 ${Q.done} 次${stTxt(run)}，队列已停止（勾选「某一次失败也继续」可以跳过失败接着跑）。`,'err'); break; }
-      }
-      if(Q && Q.active && Q.done>=Q.total) qEnd(`✅ 队列全部跑完：${Q.total} 次（成功 ${Q.ok}、失败 ${Q.fail}）`, Q.fail?'':'ok');
-    } finally { qBusy=false; qRender(); }
+      const t0=Date.now();
+      await api('POST',`/actions/workflows/${WF}/dispatches`,{ref:'main',inputs:{run_ml:String(ml),run_dl:String(dl),run_rl:String(rl),repeat:String(N),once:String(!!once),cont:String(!!cont),idx:'1'}});
+      C={t0,N,once:!!once,cont:!!cont,names,done:false}; cSave();
+      setSt(`✓ 已交给云端：共 ${N} 轮（${once?'第 1 轮 '+names+'，之后只跑 RL':'每轮 '+names}）。现在可以关闭网页。`,'ok');
+      $('plJobs').textContent=''; chainPoll();
+    }catch(e){
+      let m=e.message;
+      if(/Unexpected inputs/i.test(m)) m='仓库里的 nightly.yml 还是旧版本，不认识「连续运行」的参数。请先把新的 nightly.yml 上传覆盖到仓库的 .github/workflows/ 里，再重试。（'+m+'）';
+      setSt('启动失败：'+m,'err'); btn.disabled=false;
+    }
   }
   $('plStopBtn').addEventListener('click', async()=>{
-    if(!Q || !Q.active) return;
-    if(!confirm('停止队列？已完成的不受影响，后面的次数不会再启动。')) return;
-    const id=Q.runId;
-    const cancelCur = id && confirm('是否同时取消 GitHub 上正在运行的这一次？\n\n确定 = 取消这一次\n取消 = 让它自己跑完');
-    qEnd(`队列已停止（完成 ${Q.done}/${Q.total} 次）。`);
-    if(cancelCur){ try{ await api('POST',`/actions/runs/${id}/cancel`); setSt(`队列已停止，并已请求取消正在运行的这一次。`); }catch(e){ setSt('队列已停止，但取消运行失败：'+e.message,'err'); } }
+    if(!C || C.done) return;
+    if(!confirm('停止全部？\n\n会取消 GitHub 上正在跑和排队中的所有轮次，之后不会再接力。已经跑完的不受影响。')) return;
+    const btn=$('plStopBtn'); btn.disabled=true;
+    try{
+      let n=0;
+      for(let pass=0;pass<2;pass++){          // 取消两遍：防止取消的瞬间刚好又触发了下一轮
+        const runs=await chainRuns();
+        for(const r of runs.filter(x=>x.status!=='completed')){ try{ await api('POST',`/actions/runs/${r.id}/cancel`); n++; }catch(e){} }
+        if(pass===0) await new Promise(r=>setTimeout(r,6000));
+      }
+      setSt(`已请求取消 ${n} 个轮次，之后不会再接力。`);
+      await chainRender();
+    }catch(e){ setSt('停止失败：'+e.message,'err'); }
+    btn.disabled=false;
   });
-  // 次数输入框 / 快捷按钮 / 记忆
+  // 次数输入框 / 记忆
   const rep_=$('plRepeat');
   const syncRunLabel=()=>{ const n=Math.max(1,Math.min(50,parseInt(rep_.value,10)||1)); $('plRunBtn').textContent = n>1 ? `🚀 启动所选 ×${n} 次` : '🚀 启动所选'; };
   rep_.value = ls.get('fucaiPipelineRepeat') || '1'; $('plCont').checked = ls.get('fucaiPipelineCont')==='1'; $('plOnce').checked = ls.get('fucaiPipelineOnce')!=='0'; syncRunLabel();
   rep_.addEventListener('input', syncRunLabel);
-  document.querySelectorAll('.plChip').forEach(b=>b.addEventListener('click',()=>{ rep_.value=b.dataset.n; syncRunLabel(); }));
-  // 重开页面：上次的队列还没跑完，就接着排
-  qRender();
-  if(Q && Q.active){
-    if(need()){ setSt(`检测到上次的队列还没跑完（${Q.done}/${Q.total} 次），正在接着运行…`); queueLoop(); }
-  }
+  // 打开页面：上次那一串还没结束，就继续显示进度（云端一直在跑，不依赖页面）
+  try{ ls.set('fucaiPipelineQueue',''); }catch(e){}   // 清掉旧版"网页推进队列"的残留
+  if(C && need()){ if(C.done) chainRender().catch(()=>{}); else chainPoll(); }
 })();
 
 
