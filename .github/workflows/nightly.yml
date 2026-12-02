@@ -1,5 +1,13 @@
 # 开关见 ci/switch.env（NIGHTLY_ENABLED=false 时本文件的定时不运行；手动触发不受影响，可勾选只跑 ML/DL/RL）
+#
+# 【连续运行 N 次（云端接力，关掉网页/电脑也会继续）】
+#   手动触发时可以填 repeat=N：本轮跑完后，最后一个 next 任务会自动再触发下一轮，直到跑满 N 次。
+#   once=true  ：只有第 1 轮按勾选的步骤跑（如 ML→DL→RL），第 2 轮起只跑 RL（ML、DL 各只跑 1 次，RL 共 N 次）
+#   cont=false ：某一轮有步骤失败就停止接力；cont=true 则失败也继续下一轮
+#   idx        ：当前是第几轮（由程序自己填，手动触发保持默认 1 即可）
+#   想中途停止：在 Actions 页面取消正在跑的那一轮即可（取消后不会再接力）；网页上也有「停止」按钮。
 name: 每晚 ML→DL→RL
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('每晚 ML→DL→RL（第 {0}/{1} 次）', inputs.idx || '1', inputs.repeat || '1') || '每晚 ML→DL→RL' }}
 
 # 一个工作流里按顺序跑三个 job（用 needs 串起来，比 workflow_run 一环扣一环更可靠）：
 #   ml  : 每晚北京时间 21:30 开始
@@ -14,6 +22,10 @@ on:
       run_ml: {description: '跑 ML', type: boolean, default: true}
       run_dl: {description: '跑 DL', type: boolean, default: true}
       run_rl: {description: '跑 RL', type: boolean, default: true}
+      repeat: {description: '连续运行总次数（1=只跑这一轮）', type: string, default: '1'}
+      once: {description: '连续运行时 ML/DL 只跑第 1 轮，第 2 轮起只跑 RL', type: boolean, default: true}
+      cont: {description: '某一轮失败也继续下一轮', type: boolean, default: false}
+      idx: {description: '当前第几轮（程序自动填写，手动触发保持 1）', type: string, default: '1'}
 
 concurrency:
   group: nightly-fucai
@@ -136,3 +148,47 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
         run: bash ci/run_kernel.sh megskfdbbskeb/fucai-rl-daily ./kaggle_rl_kernel/ dl_rl.json 150
+
+  # 接力：本轮全部结束后，如果还没跑满 repeat 次，就触发下一轮（用 GITHUB_TOKEN 触发 workflow_dispatch 是允许的）。
+  #   !cancelled()：你手动取消这一轮时不会再接力，等于"停止"。
+  #   上一轮有失败：默认停止；cont=true 才继续。
+  next:
+    needs: [gate, ml, dl, rl]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.gate.outputs.enabled == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 判断并触发下一轮
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDX: ${{ github.event.inputs.idx }}
+          REPEAT: ${{ github.event.inputs.repeat }}
+          ONCE: ${{ github.event.inputs.once }}
+          CONT: ${{ github.event.inputs.cont }}
+          RUN_ML: ${{ github.event.inputs.run_ml }}
+          RUN_DL: ${{ github.event.inputs.run_dl }}
+          RUN_RL: ${{ github.event.inputs.run_rl }}
+          R_GATE: ${{ needs.gate.result }}
+          R_ML: ${{ needs.ml.result }}
+          R_DL: ${{ needs.dl.result }}
+          R_RL: ${{ needs.rl.result }}
+        run: |
+          num() { case "$1" in ''|*[!0-9]*) echo "$2";; *) echo "$1";; esac; }
+          idx=$(num "$IDX" 1); rep=$(num "$REPEAT" 1)
+          [ "$rep" -gt 50 ] && rep=50
+          echo "本轮是第 $idx / $rep 轮"
+          if [ "$idx" -ge "$rep" ]; then echo "已是最后一轮，结束"; exit 0; fi
+          failed=false
+          for r in "$R_GATE" "$R_ML" "$R_DL" "$R_RL"; do [ "$r" = "failure" ] && failed=true; done
+          if [ "$failed" = true ] && [ "$CONT" != "true" ]; then
+            echo "::warning::本轮有步骤失败，且未开启「失败也继续」，接力停止（已跑 $idx / $rep 轮）"
+            exit 0
+          fi
+          if [ "$ONCE" = "true" ]; then ml=false; dl=false; rl=${RUN_RL:-true}; else ml=${RUN_ML:-true}; dl=${RUN_DL:-true}; rl=${RUN_RL:-true}; fi
+          nxt=$((idx+1))
+          echo "触发第 $nxt / $rep 轮：ML=$ml DL=$dl RL=$rl"
+          gh workflow run nightly.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f run_ml=$ml -f run_dl=$dl -f run_rl=$rl -f repeat=$rep -f once=${ONCE:-true} -f cont=${CONT:-false} -f idx=$nxt
