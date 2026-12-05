@@ -1166,7 +1166,7 @@
         <div style="font-size:12px;color:#888;margin-bottom:8px;">在 GitHub 上启动「每晚 ML→DL→RL」工作流，由它去推送并运行三个 Kaggle 脚本。勾选要跑哪几步，ML 不跑时 RL 也能单独跑。</div>
         <div id="plChecks" style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;">
           <label><input type="checkbox" id="plML"> ML</label>
-          <label><input type="checkbox" id="plDL"> DL</label>
+          <label><input type="checkbox" id="plDL"> DL（约1.7小时）</label>
           <label><input type="checkbox" id="plRL" checked> RL</label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:13px;">
@@ -6531,9 +6531,16 @@ renderScanTable();
   try{ C=JSON.parse(ls.get(CKEY)||'null'); }catch(e){ C=null; }
   const cSave=()=>ls.set(CKEY, C?JSON.stringify(C):'');
   async function chainRuns(){
-    const j=await api('GET',`/actions/workflows/${WF}/runs?event=workflow_dispatch&per_page=60`);
-    return (j.workflow_runs||[]).filter(r=>new Date(r.created_at).getTime()>=C.t0-15000)
+    const j=await api('GET',`/actions/workflows/${WF}/runs?event=workflow_dispatch&per_page=100`);
+    let rs=(j.workflow_runs||[]).filter(r=>new Date(r.created_at).getTime()>=C.t0-15000)
       .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    // 运行标题形如「每晚 ML→DL→RL（第 3/8 次）」：能识别就只取总次数相同的，别的手动运行不会混进来
+    const tag=r=>{ const m=((r.display_title||'')+' '+(r.name||'')).match(/第\s*(\d+)\s*\/\s*(\d+)\s*次/); return m?{k:+m[1],n:+m[2]}:null; };
+    const tagged=rs.filter(r=>{ const x=tag(r); return x && x.n===C.N; });
+    if(tagged.length) rs=tagged;
+    rs=rs.slice(0,C.N);                       // 一串最多 N 轮，之后的运行一律不算
+    rs.forEach(r=>{ const x=tag(r); r._k = x ? x.k : null; });
+    return rs;
   }
   /* 刷新进度；返回 true 表示这一串已经结束 */
   async function chainRender(){
@@ -6551,13 +6558,14 @@ renderScanTable();
       ? `📋 连续运行已结束：共 ${runs.length}/${C.N} 轮（成功 ${okN}、失败 ${failN}）`
       : `📋 云端连续运行中：已发出 <b>${runs.length}</b>/${C.N} 轮（成功 ${okN}、失败 ${failN}）${active?'，当前轮进行中':'，等待下一轮…'}　<span style="color:#888;">（可以关闭网页）</span>`;
     lst.innerHTML = runs.map((r,i)=>{
-      const what = i===0 ? C.names : (C.once ? 'RL' : C.names);
-      return `第${i+1}轮（${what}）　${stTxt(r)}　#${r.run_number}　${bj(r.created_at)}　<a href="${r.html_url}" target="_blank" rel="noopener">详情</a>`;
+      const k = r._k || (i+1);
+      const what = k===1 ? C.names : (C.once ? 'RL' : C.names);
+      return `第${k}轮（${what}）　${stTxt(r)}　#${r.run_number}　${bj(r.created_at)}　<a href="${r.html_url}" target="_blank" rel="noopener">详情</a>`;
     }).join('<br>');
     if(!finished && !runs.length && idle>180000){ el.innerHTML='📋 发出指令 3 分钟了还没看到新的运行，请到 GitHub 的 Actions 页确认。'; }
     stop.style.display = finished ? 'none' : '';
     run.disabled = !finished;
-    if(finished && !C.done){ C.done=true; cSave(); }
+    if(finished && !C.done){ C.done=true; C.doneAt=Date.now(); cSave(); }
     return finished;
   }
   function chainPoll(){
@@ -6615,7 +6623,11 @@ renderScanTable();
   rep_.addEventListener('input', syncRunLabel);
   // 打开页面：上次那一串还没结束，就继续显示进度（云端一直在跑，不依赖页面）
   try{ ls.set('fucaiPipelineQueue',''); }catch(e){}   // 清掉旧版"网页推进队列"的残留
+  // 已经结束的记录只保留 12 小时，超过就自动消失（旧版本留下的没有结束时间的记录，也按发出时间算）
+  const CHAIN_KEEP_MS = 12*3600*1000;
+  if(C && C.done && Date.now()-(C.doneAt||C.t0) > CHAIN_KEEP_MS){ C=null; cSave(); }
   if(C && need()){ if(C.done) chainRender().catch(()=>{}); else chainPoll(); }
+  else chainRender().catch(()=>{});
 })();
 
 
