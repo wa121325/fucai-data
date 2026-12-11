@@ -3016,6 +3016,21 @@ function gtSwitch(id, mode){
     if(b){ b.style.background = (m===mode) ? '#7c3aed' : 'transparent'; b.style.color = (m===mode) ? '#fff' : '#aaa'; }
   });
 }
+/* 点击对比图：全屏放大；手机竖屏时图保持足够宽，可左右滑动；点任意处或按 Esc 关闭 */
+function gtDevZoom(box){
+  const svg = box.querySelector('svg'); if(!svg) return;
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out;';
+  const inner = document.createElement('div');
+  inner.style.cssText = 'width:min(96vw,1200px);max-height:92vh;overflow:auto;background:#111;border-radius:10px;padding:14px;box-sizing:border-box;';
+  const c = svg.cloneNode(true); c.setAttribute('width','100%'); c.setAttribute('style','display:block;min-width:900px;');
+  inner.appendChild(c); ov.appendChild(inner);
+  const onKey = e => { if(e.key === 'Escape') close(); };
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+  ov.addEventListener('click', close);
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(ov);
+}
 /* 偏移量 = ln(共识%/理论%)：>0 共识比理论高，<0 比理论低；ln2(约2倍)算满格。表里的底色条和下方对比图用同一个量 */
 function gtDev(p, q){ return Math.log((Number(p)+0.05)/(Number(q)+0.05)); }
 function gtDevBg(p, q){
@@ -3047,7 +3062,7 @@ function gtDevChart(gt){
   }).join('');
   const ticks = P.map((_,i)=> i%3===0 ? `<text x="${f(xs(i))}" y="${Y0+11}" text-anchor="middle" font-size="9" fill="#777">${i}</text>` : '').join('');
   const dm = sp.mu - sq.mu, ds = sp.sd - sq.sd, sg = v => Math.abs(v)<0.05 ? '0.0' : (v>0?'+':'')+v.toFixed(1);
-  return `<div style="max-width:640px;margin:8px 0 4px;"><svg viewBox="0 0 600 196" width="100%" style="display:block;">`
+  return `<div onclick="gtDevZoom(this)" title="点击放大" style="max-width:640px;margin:8px 0 4px;cursor:zoom-in;"><svg viewBox="0 0 600 196" width="100%" style="display:block;">`
     + `<path d="${area}" fill="rgba(160,160,160,.22)" stroke="#777" stroke-width="1"/>`
     + `<line x1="${f(xs(sq.mu))}" y1="${YT}" x2="${f(xs(sq.mu))}" y2="${Y0}" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>`
     + `<line x1="${f(xs(sp.mu))}" y1="${YT}" x2="${f(xs(sp.mu))}" y2="${Y0}" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 3"/>`
