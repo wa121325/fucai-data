@@ -3016,6 +3016,49 @@ function gtSwitch(id, mode){
     if(b){ b.style.background = (m===mode) ? '#7c3aed' : 'transparent'; b.style.color = (m===mode) ? '#fff' : '#aaa'; }
   });
 }
+/* 偏移量 = ln(共识%/理论%)：>0 共识比理论高，<0 比理论低；ln2(约2倍)算满格。表里的底色条和下方对比图用同一个量 */
+function gtDev(p, q){ return Math.log((Number(p)+0.05)/(Number(q)+0.05)); }
+function gtDevBg(p, q){
+  const d = gtDev(p, q), h = Math.min(100, Math.abs(d)/Math.LN2*100);
+  if(h < 3) return '';
+  return d > 0
+    ? `background:linear-gradient(to top,rgba(124,58,237,.55) ${h}%,transparent ${h}%);`      // 比理论高：紫色从底部往上涨
+    : `background:linear-gradient(to bottom,rgba(59,130,246,.5) ${h}%,transparent ${h}%);`;   // 比理论低：蓝色从顶部往下压
+}
+/* 和值分布对比图：灰=理论，紫线=共识，虚线=共识的正态拟合，竖线=均值，底部小柱=各和值的偏移量 */
+function gtDevChart(gt){
+  const P = (gt.sum_p||[]).map(Number), Q = (gt.sum_q||[]).map(Number), n = P.length;
+  if(n < 3 || n !== Q.length || !(P.reduce((a,b)=>a+b,0) > 0)) return '';
+  const stat = A => { const T = A.reduce((a,b)=>a+b,0)||1; const mu = A.reduce((a,v,i)=>a+v*i,0)/T;
+    return {mu, sd: Math.sqrt(A.reduce((a,v,i)=>a+v*(i-mu)*(i-mu),0)/T)}; };
+  const sp = stat(P), sq = stat(Q);
+  const pdf = (x,m,sd) => 100*Math.exp(-0.5*((x-m)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
+  const X0 = 22, X1 = 588, Y0 = 118, YT = 10, ZY = 166, ZH = 24;
+  const xs = i => X0 + (X1-X0)*i/(n-1);
+  const ymax = Math.max(...P, ...Q, pdf(sp.mu,sp.mu,sp.sd), 1);
+  const ys = v => Y0 - (Y0-YT)*v/ymax;
+  const f = v => v.toFixed(1);
+  const area = 'M'+f(xs(0))+','+Y0+' '+Q.map((v,i)=>'L'+f(xs(i))+','+f(ys(v))).join(' ')+' L'+f(xs(n-1))+','+Y0+' Z';
+  const line = P.map((v,i)=>f(xs(i))+','+f(ys(v))).join(' ');
+  let fit = ''; for(let x=0; x<=n-1+1e-9; x+=0.25) fit += (fit?'L':'M')+f(xs(x))+','+f(ys(pdf(x,sp.mu,sp.sd)))+' ';
+  const bars = P.map((v,i)=>{
+    const d = gtDev(v,Q[i]), h = Math.min(1,Math.abs(d)/Math.LN2)*ZH; if(h < 0.6) return '';
+    return `<rect x="${f(xs(i)-5)}" y="${f(d>0?ZY-h:ZY)}" width="10" height="${f(h)}" fill="${d>0?'#7c3aed':'#3b82f6'}" opacity=".85"/>`;
+  }).join('');
+  const ticks = P.map((_,i)=> i%3===0 ? `<text x="${f(xs(i))}" y="${Y0+11}" text-anchor="middle" font-size="9" fill="#777">${i}</text>` : '').join('');
+  const dm = sp.mu - sq.mu, ds = sp.sd - sq.sd, sg = v => Math.abs(v)<0.05 ? '0.0' : (v>0?'+':'')+v.toFixed(1);
+  return `<div style="max-width:640px;margin:8px 0 4px;"><svg viewBox="0 0 600 196" width="100%" style="display:block;">`
+    + `<path d="${area}" fill="rgba(160,160,160,.22)" stroke="#777" stroke-width="1"/>`
+    + `<line x1="${f(xs(sq.mu))}" y1="${YT}" x2="${f(xs(sq.mu))}" y2="${Y0}" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>`
+    + `<line x1="${f(xs(sp.mu))}" y1="${YT}" x2="${f(xs(sp.mu))}" y2="${Y0}" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 3"/>`
+    + `<path d="${fit}" fill="none" stroke="#c4b5fd" stroke-width="1.2" stroke-dasharray="4 2" opacity=".9"/>`
+    + `<polyline points="${line}" fill="none" stroke="#a78bfa" stroke-width="1.8"/>`
+    + P.map((v,i)=>`<circle cx="${f(xs(i))}" cy="${f(ys(v))}" r="2" fill="#a78bfa"/>`).join('')
+    + `<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#444"/>` + ticks
+    + `<line x1="${X0}" y1="${ZY}" x2="${X1}" y2="${ZY}" stroke="#555"/>` + bars
+    + `<text x="${X1}" y="${YT+8}" text-anchor="end" font-size="10" fill="#c4b5fd">Δμ ${sg(dm)}　Δσ ${sg(ds)}</text>`
+    + `</svg></div>`;
+}
 function renderGroupTable(gt, rlGame, consCid){
   if(!gt || !gt.sections) return '';
   const PUR = '#7c3aed';
@@ -3066,7 +3109,7 @@ function renderGroupTable(gt, rlGame, consCid){
         t += `<tr><td style="${LBL}color:#888;">${ri===0?sec.name:''}</td>` + row.map(e=>cell(e, merged)).join('') + `</tr>`;
       });
     });
-    t += `<tr><td style="${LBL}color:#888;">共识%</td>` + gt.sum_p.map((v,i)=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>gt.sum_q[i]?'#c4b5fd':'#777'};">${v}<div style="color:#666;">/${gt.sum_q[i]}</div></td>`).join('') + `</tr>`;
+    t += `<tr><td style="${LBL}color:#888;">共识%</td>` + gt.sum_p.map((v,i)=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>gt.sum_q[i]?'#c4b5fd':'#777'};${gtDevBg(v,gt.sum_q[i])}">${v}<div style="color:#666;">/${gt.sum_q[i]}</div></td>`).join('') + `</tr>`;
     if(gt.sum_k) t += `<tr><td style="${LBL}color:#f59e0b;">采样</td>` + gt.sum_k.map(v=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>0?'#f59e0b':'#444'};">${v||''}</td>`).join('') + `</tr>`;
     if(hasRec) t += `<tr><td style="${LBL}color:#22c55e;">推荐</td>` + sumRec.map(v=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>0?'#22c55e':'#444'};">${v||''}</td>`).join('') + `</tr>`;
     if(hasCon) t += `<tr><td style="${LBL}color:#38bdf8;">共识</td>` + sumCon.map(v=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>0?'#38bdf8':'#444'};">${v||''}</td>`).join('') + `</tr>`;
@@ -3098,6 +3141,7 @@ function renderGroupTable(gt, rlGame, consCid){
     + `<div data-nodl="1" style="font-size:9.5px;color:#777;margin:4px 0;">每格：号码 / 共识概率%（该组选号全部排列合计）；橙色“采n”=RL采样里出现n次；浅绿“R x”=RL自己对这个组选号的联合概率%（推荐12注就是按它排序选的，仅显示、不参与选号）；绿色“荐n”=RL推荐12注里出现n次；蓝色“共n”=共识直选12注里出现n次；紫色深浅=联合信号z；粗框=最可能出现。合并全表模式下，格子右上角小字：豹=豹子、三=组三、六=组六。表可左右滑动。</div>`
     + `<div id="${gid}_a">${tableA}</div>`
     + `<div id="${gid}_b" style="display:none;">${tableB}</div>`
+    + gtDevChart(gt)
     + picks + mine + `</details>`;
 }
 function downloadGroupTable(btn){
