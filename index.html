@@ -3031,11 +3031,17 @@ function gtDevZoom(box){
   document.addEventListener('keydown', onKey);
   document.body.appendChild(ov);
 }
-/* 偏移量 = ln(共识%/理论%)：>0 共识比理论高，<0 比理论低；ln2(约2倍)算满格。表里的底色条和下方对比图用同一个量 */
-function gtDev(p, q){ return Math.log((Number(p)+0.05)/(Number(q)+0.05)); }
-function gtDevBg(p, q){
-  const d = gtDev(p, q), h = Math.min(100, Math.abs(d)/Math.LN2*100);
-  if(h < 3) return '';
+/* 偏移量 = 标准化残差 (共识% − 理论%) ÷ √理论%：概率小的位置本来波动就小，所以除以它自己的正常波动，尾部不会被虚高。
+   满格 = 2 倍的整体波动（28 个和值残差的均方根；整体偏移很小时设下限 0.3，不会把噪声硬拉满）。表里的底色条和下方对比图的小柱用同一个量。 */
+function gtDevAll(gt){
+  const P = (gt.sum_p||[]).map(Number), Q = (gt.sum_q||[]).map(Number);
+  const r = P.map((p,i)=> (p - Q[i]) / Math.sqrt(Math.max(Q[i], 0.05)));
+  const rms = Math.sqrt(r.reduce((a,v)=>a+v*v,0) / (r.length||1));
+  return {r, scale: Math.max(2*rms, 0.3)};
+}
+function gtDevBg(dv, i){
+  const d = dv.r[i], h = Math.min(100, Math.abs(d)/dv.scale*100);
+  if(!(h >= 3)) return '';
   return d > 0
     ? `background:linear-gradient(to top,rgba(124,58,237,.55) ${h}%,transparent ${h}%);`      // 比理论高：紫色从底部往上涨
     : `background:linear-gradient(to bottom,rgba(59,130,246,.5) ${h}%,transparent ${h}%);`;   // 比理论低：蓝色从顶部往下压
@@ -3046,7 +3052,7 @@ function gtDevChart(gt){
   if(n < 3 || n !== Q.length || !(P.reduce((a,b)=>a+b,0) > 0)) return '';
   const stat = A => { const T = A.reduce((a,b)=>a+b,0)||1; const mu = A.reduce((a,v,i)=>a+v*i,0)/T;
     return {mu, sd: Math.sqrt(A.reduce((a,v,i)=>a+v*(i-mu)*(i-mu),0)/T)}; };
-  const sp = stat(P), sq = stat(Q);
+  const sp = stat(P), sq = stat(Q), dv = gtDevAll(gt);
   const pdf = (x,m,sd) => 100*Math.exp(-0.5*((x-m)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
   const X0 = 22, X1 = 588, Y0 = 118, YT = 10, ZY = 166, ZH = 24;
   const xs = i => X0 + (X1-X0)*i/(n-1);
@@ -3057,7 +3063,7 @@ function gtDevChart(gt){
   const line = P.map((v,i)=>f(xs(i))+','+f(ys(v))).join(' ');
   let fit = ''; for(let x=0; x<=n-1+1e-9; x+=0.25) fit += (fit?'L':'M')+f(xs(x))+','+f(ys(pdf(x,sp.mu,sp.sd)))+' ';
   const bars = P.map((v,i)=>{
-    const d = gtDev(v,Q[i]), h = Math.min(1,Math.abs(d)/Math.LN2)*ZH; if(h < 0.6) return '';
+    const d = dv.r[i], h = Math.min(1,Math.abs(d)/dv.scale)*ZH; if(!(h >= 0.6)) return '';
     return `<rect x="${f(xs(i)-5)}" y="${f(d>0?ZY-h:ZY)}" width="10" height="${f(h)}" fill="${d>0?'#7c3aed':'#3b82f6'}" opacity=".85"/>`;
   }).join('');
   const ticks = P.map((_,i)=> i%3===0 ? `<text x="${f(xs(i))}" y="${Y0+11}" text-anchor="middle" font-size="9" fill="#777">${i}</text>` : '').join('');
@@ -3078,6 +3084,7 @@ function renderGroupTable(gt, rlGame, consCid){
   if(!gt || !gt.sections) return '';
   const PUR = '#7c3aed';
   const gid = 'gt' + (++_gtSeq);
+  const dv = gtDevAll(gt);
   const keyOf = g => g.map(Number).sort((a,b)=>a-b).join('');
   const recCnt = {}, conCnt = {};
   (rlGame && rlGame.ppo_groups || []).forEach(g=>{ const k=keyOf(g); recCnt[k]=(recCnt[k]||0)+1; });
@@ -3124,7 +3131,7 @@ function renderGroupTable(gt, rlGame, consCid){
         t += `<tr><td style="${LBL}color:#888;">${ri===0?sec.name:''}</td>` + row.map(e=>cell(e, merged)).join('') + `</tr>`;
       });
     });
-    t += `<tr><td style="${LBL}color:#888;">共识%</td>` + gt.sum_p.map((v,i)=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>gt.sum_q[i]?'#c4b5fd':'#777'};${gtDevBg(v,gt.sum_q[i])}">${v}<div style="color:#666;">/${gt.sum_q[i]}</div></td>`).join('') + `</tr>`;
+    t += `<tr><td style="${LBL}color:#888;">共识%</td>` + gt.sum_p.map((v,i)=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>gt.sum_q[i]?'#c4b5fd':'#777'};${gtDevBg(dv,i)}">${v}<div style="color:#666;">/${gt.sum_q[i]}</div></td>`).join('') + `</tr>`;
     if(gt.sum_k) t += `<tr><td style="${LBL}color:#f59e0b;">采样</td>` + gt.sum_k.map(v=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>0?'#f59e0b':'#444'};">${v||''}</td>`).join('') + `</tr>`;
     if(hasRec) t += `<tr><td style="${LBL}color:#22c55e;">推荐</td>` + sumRec.map(v=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>0?'#22c55e':'#444'};">${v||''}</td>`).join('') + `</tr>`;
     if(hasCon) t += `<tr><td style="${LBL}color:#38bdf8;">共识</td>` + sumCon.map(v=>`<td style="text-align:center;font-size:9px;border:1px solid #222;color:${v>0?'#38bdf8':'#444'};">${v||''}</td>`).join('') + `</tr>`;
