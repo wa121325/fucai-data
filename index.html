@@ -2867,6 +2867,27 @@ function renderBacktest(bt){
 
 function factorial(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
 
+/* 位置共现 → 组合新号码：两组共现各占两个位置、且位置不完全相同，就能拼成完整的三位号。
+   例：百0十4 + 十2个3 → 共用的是十位，取 A 的值得 043，取 B 的值得 023；共用位上两边值相同则只有一个号。 */
+function gtComboNums(pairs){
+  const idx = n => String(n).includes('百') ? 0 : String(n).includes('十') ? 1 : String(n).includes('个') ? 2 : -1;
+  const L = ['百','十','个'];
+  const ps = (pairs||[]).map(p=>({a:idx(p.pos_a), b:idx(p.pos_b), va:Number(p.val_a), vb:Number(p.val_b), c:Number(p.count)||0,
+    t:`${L[idx(p.pos_a)]}${p.val_a}${L[idx(p.pos_b)]}${p.val_b}`})).filter(p=>p.a>=0 && p.b>=0 && p.a!==p.b);
+  const out = {};
+  const add = (d, src, c) => { const k = d.join(''); const o = out[k] || (out[k] = {num:k, k:0, sum:0, src:[]}); o.k++; o.sum += c; o.src.push(src); };
+  for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
+    const A = ps[i], B = ps[j];
+    const mapA = {[A.a]:A.va, [A.b]:A.vb}, mapB = {[B.a]:B.va, [B.b]:B.vb};
+    const shared = [A.a,A.b].filter(x=>x===B.a||x===B.b);
+    if(shared.length !== 1) continue;                       // 位置完全相同（共用 2 个位）或毫无交集：拼不成三位号
+    const sp = shared[0], c = A.c + B.c, src = `${A.t}+${B.t}`;
+    const build = pick => { const d=[0,0,0]; [0,1,2].forEach(x=>{ d[x] = (x===sp) ? pick[sp] : (x in mapA ? mapA[x] : mapB[x]); }); return d; };
+    add(build(mapA), src, c);
+    if(mapA[sp] !== mapB[sp]) add(build(mapB), src, c);
+  }
+  return Object.values(out).sort((x,y)=> y.k-x.k || y.sum-x.sum || x.num.localeCompare(y.num));
+}
 /* 3D采样注的频率统计卡片：显示在"推荐/采样"两栏下方，数据来自RL脚本返回的 sampled_stats。
    每个统计项做成不可拆分的小块(nowrap)：一行放不下时整块换到下一行，不会把"3-7×4"从中间断开。 */
 function renderD3SampleStats(st, shownCount){
@@ -2896,6 +2917,13 @@ function renderD3SampleStats(st, shownCount){
   h += row('号码次数', (st.digit_count||[]).map((c,d)=>chip(d,c,c===0)).join(''));
   h += row('两号共现', pairs);
   h += row('位置共现', posPairs);
+  { // 组合号码：把上面的位置共现两两拼成新的三位号
+    const combos = gtComboNums(st.pos_pair_top), LIM = 36;
+    if(combos.length){
+      const chipC = o => `<span title="${o.src.join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`;
+      h += row('组合号码', combos.slice(0,LIM).map(chipC).join('') + (combos.length>LIM ? note(`共${combos.length}个，仅列前${LIM}个`) : ''));
+    }
+  }
   h += row('和值', (st.sum_count||[]).map(p=>chip(p[0],p[1],false)).join(''));
   h += row('跨度', (st.span_count||[]).map(p=>chip(p[0],p[1],false)).join(''));
   h += row('组选', chip('组六',g.zu6||0,!g.zu6) + chip('组三',g.zu3||0,!g.zu3) + (g.baozi?chip('豹子',g.baozi,false):''));
