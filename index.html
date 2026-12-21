@@ -3306,6 +3306,7 @@ async function initRlVersions(repo){
     if(r.ok){ vs=(await r.json()).versions||[]; }
   }catch(e){ console.error('RL版本清单', e); }
   if(!vs.length){ bar.style.display='none'; return; }   // RL脚本更新后第一次跑完才会有归档
+  window._rlVers = vs;
   const gn={'3d':'3D','ssq':'双色球','kl8':'快乐8'};
   const label=v=>{
     const tr=[],ca=[];
@@ -3324,6 +3325,88 @@ async function initRlVersions(repo){
   h+=`</select> <span id="rlVersionNote" style="color:#888;"></span>`;
   bar.innerHTML=h; bar.style.display='block';
   document.getElementById('rlVersionSel').addEventListener('change', e=>switchRlVersion(e.target.value));
+  try{ mvRefresh(); }catch(e){ console.error('多版本面板', e); }
+}
+/* ═══ 多版本位置共现 → 组合号码（只是多版本的合并查看；单个版本自己的「组合号码」照旧） ═══
+   读取勾选的多个 RL 历史版本 → 把各版本 3D 的位置共现合并成一个池子 → 再两两拼成新的三位号。 */
+const MV_POS = ['百位','十位','个位'];
+const mvIdx = n => String(n).includes('百') ? 0 : String(n).includes('十') ? 1 : String(n).includes('个') ? 2 : -1;
+/* 合并：verPairs = [每个版本的 pos_pair_top 数组]；min2=true 时只保留在 ≥2 个版本里都出现的共现 */
+function mvMerge(verPairs, min2){
+  const m = {};
+  verPairs.forEach(list=>{
+    const seen = new Set();
+    (list||[]).forEach(p=>{
+      let a = mvIdx(p.pos_a), b = mvIdx(p.pos_b), va = Number(p.val_a), vb = Number(p.val_b);
+      if(a<0 || b<0 || a===b) return;
+      if(a>b){ [a,b]=[b,a]; [va,vb]=[vb,va]; }
+      const k = `${a}${va}${b}${vb}`;
+      const o = m[k] || (m[k] = {pos_a:MV_POS[a], val_a:va, pos_b:MV_POS[b], val_b:vb, count:0, vers:0, label:`${MV_POS[a]}${va}-${MV_POS[b]}${vb}`});
+      o.count += Number(p.count)||0;
+      if(!seen.has(k)){ o.vers++; seen.add(k); }
+    });
+  });
+  let pairs = Object.values(m); if(min2) pairs = pairs.filter(p=>p.vers>=2);
+  pairs.sort((x,y)=> y.vers-x.vers || y.count-x.count || x.label.localeCompare(y.label));
+  return {pairs, combos: gtComboNums(pairs)};
+}
+function mvRefresh(){
+  const host = document.getElementById('mvHost'); if(!host) return;
+  // 只列这次真正训练了 3D 的版本（"沿用"的版本数据和上一个一样，重复读没意义）
+  const vs = (window._rlVers||[]).filter(v=>!v.games || (v.games['3d'] && !v.games['3d'].skipped));
+  if(!vs.length){ host.innerHTML=''; return; }
+  const newest = vs.reduce((a,v)=> String(v.time)>String(a.time) ? v : a);
+  if(!window._mvChecked) window._mvChecked = new Set(vs.filter(v=>v.date===newest.date).map(v=>v.file));
+  const days = [...new Set(vs.map(v=>v.date))];
+  const box = days.map(d=>`<div style="color:#888;">${d}</div>` + vs.filter(v=>v.date===d).map(v=>
+    `<label style="display:inline-block;white-space:nowrap;margin:0 10px 0 0;"><input type="checkbox" data-f="${v.file}" ${window._mvChecked.has(v.file)?'checked':''} onchange="mvToggle(this)"> ${String(v.time).slice(11,16)}</label>`).join('')).join('');
+  const btn = 'font-size:11px;padding:3px 9px;border:1px solid #888;border-radius:6px;background:transparent;color:#ccc;cursor:pointer;';
+  host.innerHTML = `<details ${window._mvOpen?'open':''} ontoggle="window._mvOpen=this.open" style="margin:8px 0;border:1px solid #333;border-radius:8px;padding:4px 8px;">`
+    + `<summary style="cursor:pointer;font-size:12px;color:#aaa;">🧬 多版本位置共现 → 组合号码</summary>`
+    + `<div style="max-height:150px;overflow:auto;margin:6px 0;font-size:11px;color:#ccc;line-height:1.9;">${box}</div>`
+    + `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0;font-size:11px;color:#ccc;">`
+    +   `<button type="button" style="${btn}" onclick="mvPick('today')">选今天</button><button type="button" style="${btn}" onclick="mvPick('all')">全选</button>`
+    +   `<label><input type="checkbox" id="mvMin2" ${window._mvMin2?'checked':''} onchange="window._mvMin2=this.checked"> 只用≥2个版本都出现的共现</label>`
+    +   `<button type="button" style="${btn}border-color:#2dd4bf;color:#2dd4bf;" onclick="mvRun()">读取并组合</button></div>`
+    + `<div id="mvOut" style="font-size:10px;color:#ccc;">${window._mvOutHtml||''}</div></details>`;
+}
+function mvToggle(cb){ if(!window._mvChecked) window._mvChecked=new Set(); cb.checked ? window._mvChecked.add(cb.dataset.f) : window._mvChecked.delete(cb.dataset.f); }
+function mvPick(mode){
+  const vs = (window._rlVers||[]).filter(v=>!v.games || (v.games['3d'] && !v.games['3d'].skipped)); if(!vs.length) return;
+  const newest = vs.reduce((a,v)=> String(v.time)>String(a.time) ? v : a);
+  window._mvChecked = new Set(vs.filter(v=> mode==='all' || v.date===newest.date).map(v=>v.file));
+  document.querySelectorAll('#mvHost input[data-f]').forEach(c=>{ c.checked = window._mvChecked.has(c.dataset.f); });
+}
+async function mvRun(){
+  const out = document.getElementById('mvOut'); if(!out) return;
+  const files = [...(window._mvChecked||[])];
+  if(!files.length){ out.innerHTML = '<span style="color:#f59e0b;">先勾选要读取的版本</span>'; return; }
+  out.innerHTML = '读取中…';
+  window._mvCache = window._mvCache || {};
+  const ok = [], bad = [];
+  await Promise.all(files.map(async f=>{
+    try{
+      if(!window._mvCache[f]){
+        const r = await fetch(`https://raw.githubusercontent.com/${_rlRepo}/main/rl_archive/${f}`);
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        window._mvCache[f] = await r.json();
+      }
+      const lst = window._mvCache[f]?.results?.['3d']?.sampled_stats?.pos_pair_top || [];
+      ok.push(lst);
+    }catch(e){ bad.push(f); }
+  }));
+  const R = mvMerge(ok, !!document.getElementById('mvMin2')?.checked);
+  const note = t => `<span style="color:#666;font-size:9px;">${t}</span>`;
+  const row = (lab, inner) => `<div style="display:flex;gap:6px;margin:3px 0;align-items:baseline;"><div style="flex:0 0 42px;color:#888;">${lab}</div><div style="flex:1;min-width:0;line-height:1.8;">${inner}</div></div>`;
+  const PL = 30, CL = 60;
+  const pairChips = R.pairs.slice(0,PL).map(p=>`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${p.label}<span style="color:#2dd4bf;font-weight:600;">×${p.count}</span>${note('·'+p.vers+'版')}</span>`).join('');
+  const comboChips = R.combos.slice(0,CL).map(o=>`<span title="${o.src.slice(0,6).join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`).join('');
+  let h = `<div style="background:#1a1a2e;border-radius:6px;padding:3px 8px;">`
+    + row('读取', `${ok.length}/${files.length} 个版本` + (bad.length?`<span style="color:#ef4444;">　${bad.length}个读取失败</span>`:''))
+    + row('合并共现', (pairChips || note('无')) + (R.pairs.length>PL ? note(`共${R.pairs.length}组，仅列前${PL}组`) : ''))
+    + row('组合号码', (comboChips || note('无')) + (R.combos.length>CL ? note(`共${R.combos.length}个，仅列前${CL}个`) : ''))
+    + `</div>`;
+  window._mvOutHtml = h; out.innerHTML = h;
 }
 async function switchRlVersion(file){
   const note=document.getElementById('rlVersionNote'); const pred=window._lastPrediction;
@@ -3493,6 +3576,7 @@ function renderDLResult(dlResult){
         }
         html += `</div>`;
         html += renderD3SampleStats(d3Rl.sampled_stats, (d3Rl.sampled_groups||[]).length);
+        html += '<div id="mvHost"></div>';
       } else if(d3Rl.ppo_pred){
         html += `<div class="ball-label" style="margin-bottom:4px;"><span style="font-size:12px;color:#666;">推荐组合：</span></div>`;
         html += `<div class="rec-group" style="display:block;">${d3Rl.ppo_pred.map(n=>`<span class="ball-r" style="background:#8b1a1a;">${n}</span>`).join('')}</div>`;
@@ -3678,6 +3762,7 @@ function renderDLResult(dlResult){
 
   try{ html += renderDistillBlock(window._distill); }catch(e){ console.error('蒸馏块', e); }
   el.innerHTML = html || '<div class="status">暂无DL/RL结果（请先运行 kaggle_lstm_tfm.py 和 kaggle_rl_daily.py）</div>';
+  try{ mvRefresh(); }catch(e){ console.error('多版本面板', e); }
   { const _bar=document.getElementById('rlVersionBar'), _slot=document.getElementById('rlVersionSlot'); if(_bar && _slot){ _bar.style.marginBottom='0'; _slot.appendChild(_bar); } }
 }
 
