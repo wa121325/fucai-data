@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 14:16",
+  "updated_at": "2026-12-23 14:16",
   "source": "kaggle",
   "models_used": {
     "rf": true,
@@ -11,60 +11,53 @@
   },
   "predictions": {
     "3d": {
-      "data_count": 8850,
-      "updated_at": "2026-12-22 14:02",
+      "data_count": 8851,
+      "updated_at": "2026-12-23 14:03",
       "models": {
         "sum_grp": {
           "target": "3d_sum_grp",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 64.0,
-            "xgb": 60.0,
-            "lgb": 60.0,
-            "ensemble": 62.0,
+            "xgb": 62.0,
+            "lgb": 58.0,
+            "ensemble": 64.0,
             "baseline": 64.0,
-            "lift_over_baseline": -2.0
+            "lift_over_baseline": 0.0
           },
           "feature_importance": [
             {
-              "name": "bsW",
-              "score": 0.0215
+              "name": "ss10",
+              "score": 0.0212
             },
             {
-              "name": "ss10",
-              "score": 0.0209
+              "name": "bsW",
+              "score": 0.0212
             },
             {
               "name": "sumtail_std20",
-              "score": 0.0202
+              "score": 0.0203
             },
             {
               "name": "gs10",
-              "score": 0.0202
+              "score": 0.0198
             },
             {
               "name": "g_omit_std",
-              "score": 0.0193
+              "score": 0.0192
             }
           ],
           "prediction": {
             "value": 1,
-            "confidence": 61.5,
+            "confidence": 58.6,
             "probs": {
-              "0": 21.2,
-              "1": 61.5,
-              "2": 17.3
+              "0": 21.9,
+              "1": 58.6,
+              "2": 19.5
             }
           },
           "bt_detail": [
-            {
-              "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 1,
-              "pred_lgb": 1,
-              "hit": 1
-            },
             {
               "true": 1,
               "pred_rf": 1,
@@ -113,6 +106,13 @@
               "pred_xgb": 1,
               "pred_lgb": 1,
               "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 1,
+              "pred_xgb": 1,
+              "pred_lgb": 1,
+              "hit": 1
             },
             {
               "true": 1,
@@ -132,57 +132,50 @@
         },
         "odd": {
           "target": "3d_odd",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 46.0,
-            "xgb": 44.0,
-            "lgb": 36.0,
-            "ensemble": 38.0,
-            "baseline": 44.0,
+            "rf": 50.0,
+            "xgb": 36.0,
+            "lgb": 40.0,
+            "ensemble": 40.0,
+            "baseline": 46.0,
             "lift_over_baseline": -6.0
           },
           "feature_importance": [
             {
               "name": "sumtail_std20",
-              "score": 0.0214
+              "score": 0.0221
             },
             {
               "name": "gs20",
-              "score": 0.0206
+              "score": 0.0205
             },
             {
               "name": "g_omit_std",
-              "score": 0.0204
+              "score": 0.0202
             },
             {
               "name": "gsW",
-              "score": 0.0196
+              "score": 0.0197
             },
             {
               "name": "ssW",
-              "score": 0.0194
+              "score": 0.0195
             }
           ],
           "prediction": {
-            "value": 2,
-            "confidence": 46.3,
+            "value": 1,
+            "confidence": 41.0,
             "probs": {
-              "0": 9.2,
-              "1": 35.1,
-              "2": 46.3,
-              "3": 9.4
+              "0": 9.6,
+              "1": 41.0,
+              "2": 36.5,
+              "3": 12.9
             }
           },
           "bt_detail": [
             {
-              "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 1,
-              "pred_lgb": 1,
-              "hit": 1
-            },
-            {
               "true": 3,
               "pred_rf": 2,
               "pred_xgb": 2,
@@ -235,21 +228,28 @@
               "true": 2,
               "pred_rf": 2,
               "pred_xgb": 1,
-              "pred_lgb": 2,
+              "pred_lgb": 1,
               "hit": 1
             },
             {
               "true": 2,
               "pred_rf": 2,
               "pred_xgb": 1,
-              "pred_lgb": 1,
+              "pred_lgb": 2,
               "hit": 1
+            },
+            {
+              "true": 1,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 1,
+              "hit": 0
             }
           ]
         },
         "group_type": {
           "target": "3d_group_type",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 80.0,
@@ -262,7 +262,7 @@
           "feature_importance": [
             {
               "name": "bsW",
-              "score": 0.0233
+              "score": 0.0234
             },
             {
               "name": "g_omit_std",
@@ -270,24 +270,24 @@
             },
             {
               "name": "smW",
-              "score": 0.0207
+              "score": 0.0209
             },
             {
               "name": "ss20",
-              "score": 0.0203
+              "score": 0.0199
             },
             {
-              "name": "ss5",
-              "score": 0.0192
+              "name": "sumtail_std20",
+              "score": 0.0194
             }
           ],
           "prediction": {
             "value": 2,
-            "confidence": 72.5,
+            "confidence": 70.5,
             "probs": {
-              "0": 0.6,
-              "1": 27.0,
-              "2": 72.5
+              "0": 0.5,
+              "1": 28.9,
+              "2": 70.5
             }
           },
           "bt_detail": [
@@ -299,13 +299,6 @@
               "hit": 1
             },
             {
-              "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 1
-            },
-            {
               "true": 1,
               "pred_rf": 2,
               "pred_xgb": 2,
@@ -360,61 +353,61 @@
               "pred_xgb": 2,
               "pred_lgb": 2,
               "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 1
             }
           ]
         },
         "big": {
           "target": "3d_big",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 40.0,
-            "xgb": 36.0,
-            "lgb": 38.0,
-            "ensemble": 38.0,
-            "baseline": 36.0,
-            "lift_over_baseline": 2.0
+            "rf": 42.0,
+            "xgb": 40.0,
+            "lgb": 36.0,
+            "ensemble": 42.0,
+            "baseline": 34.0,
+            "lift_over_baseline": 8.0
           },
           "feature_importance": [
             {
               "name": "bsW",
+              "score": 0.0197
+            },
+            {
+              "name": "bmW",
               "score": 0.0195
             },
             {
               "name": "sumtail_std20",
-              "score": 0.0193
+              "score": 0.0191
             },
             {
-              "name": "bmW",
+              "name": "ss10",
               "score": 0.019
             },
             {
               "name": "gs10",
               "score": 0.0186
-            },
-            {
-              "name": "ss10",
-              "score": 0.0186
             }
           ],
           "prediction": {
             "value": 1,
-            "confidence": 41.5,
+            "confidence": 38.3,
             "probs": {
-              "0": 12.8,
-              "1": 41.5,
-              "2": 33.2,
-              "3": 12.5
+              "0": 17.2,
+              "1": 38.3,
+              "2": 33.8,
+              "3": 10.8
             }
           },
           "bt_detail": [
-            {
-              "true": 2,
-              "pred_rf": 1,
-              "pred_xgb": 1,
-              "pred_lgb": 1,
-              "hit": 0
-            },
             {
               "true": 2,
               "pred_rf": 1,
@@ -432,8 +425,8 @@
             {
               "true": 1,
               "pred_rf": 1,
-              "pred_xgb": 1,
-              "pred_lgb": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 1,
               "hit": 1
             },
             {
@@ -447,7 +440,7 @@
               "true": 2,
               "pred_rf": 1,
               "pred_xgb": 1,
-              "pred_lgb": 2,
+              "pred_lgb": 1,
               "hit": 0
             },
             {
@@ -477,60 +470,60 @@
               "pred_xgb": 1,
               "pred_lgb": 1,
               "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 1,
+              "pred_xgb": 1,
+              "pred_lgb": 1,
+              "hit": 1
             }
           ]
         },
         "span_grp": {
           "target": "3d_span_grp",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 46.0,
-            "xgb": 38.0,
-            "lgb": 44.0,
+            "rf": 48.0,
+            "xgb": 42.0,
+            "lgb": 40.0,
             "ensemble": 42.0,
-            "baseline": 44.0,
-            "lift_over_baseline": -2.0
+            "baseline": 46.0,
+            "lift_over_baseline": -4.0
           },
           "feature_importance": [
             {
               "name": "ss10",
-              "score": 0.021
+              "score": 0.0215
             },
             {
               "name": "ss20",
               "score": 0.02
             },
             {
-              "name": "gsW",
-              "score": 0.0192
+              "name": "sumtail_std20",
+              "score": 0.0191
             },
             {
-              "name": "sumtail_std20",
-              "score": 0.019
+              "name": "gsW",
+              "score": 0.0188
             },
             {
               "name": "bs10",
-              "score": 0.0187
+              "score": 0.0185
             }
           ],
           "prediction": {
             "value": 1,
-            "confidence": 41.9,
+            "confidence": 49.5,
             "probs": {
-              "0": 31.5,
-              "1": 41.9,
-              "2": 26.5
+              "0": 24.7,
+              "1": 49.5,
+              "2": 25.8
             }
           },
           "bt_detail": [
-            {
-              "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 1,
-              "pred_lgb": 1,
-              "hit": 1
-            },
             {
               "true": 1,
               "pred_rf": 1,
@@ -562,7 +555,7 @@
             {
               "true": 2,
               "pred_rf": 1,
-              "pred_xgb": 1,
+              "pred_xgb": 0,
               "pred_lgb": 1,
               "hit": 0
             },
@@ -593,29 +586,36 @@
               "pred_xgb": 1,
               "pred_lgb": 1,
               "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 1,
+              "pred_xgb": 0,
+              "pred_lgb": 1,
+              "hit": 1
             }
           ]
         },
         "road_dom": {
           "target": "3d_road_dom",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 56.0,
-            "xgb": 54.0,
-            "lgb": 50.0,
-            "ensemble": 54.0,
+            "xgb": 58.0,
+            "lgb": 52.0,
+            "ensemble": 58.0,
             "baseline": 56.0,
-            "lift_over_baseline": -2.0
+            "lift_over_baseline": 2.0
           },
           "feature_importance": [
             {
               "name": "sumtail_std20",
-              "score": 0.0239
+              "score": 0.0241
             },
             {
               "name": "ss10",
-              "score": 0.0215
+              "score": 0.0211
             },
             {
               "name": "ssW",
@@ -626,27 +626,20 @@
               "score": 0.0208
             },
             {
-              "name": "gs20",
-              "score": 0.0207
+              "name": "bs5",
+              "score": 0.0208
             }
           ],
           "prediction": {
             "value": 0,
-            "confidence": 53.6,
+            "confidence": 56.3,
             "probs": {
-              "0": 53.6,
+              "0": 56.3,
               "1": 25.0,
-              "2": 21.4
+              "2": 18.7
             }
           },
           "bt_detail": [
-            {
-              "true": 0,
-              "pred_rf": 0,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 1
-            },
             {
               "true": 0,
               "pred_rf": 0,
@@ -658,7 +651,7 @@
               "true": 2,
               "pred_rf": 0,
               "pred_xgb": 0,
-              "pred_lgb": 0,
+              "pred_lgb": 1,
               "hit": 0
             },
             {
@@ -698,6 +691,13 @@
             },
             {
               "true": 2,
+              "pred_rf": 0,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 0
+            },
+            {
+              "true": 1,
               "pred_rf": 0,
               "pred_xgb": 0,
               "pred_lgb": 0,
@@ -714,7 +714,7 @@
         },
         "arith": {
           "target": "3d_arith",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 86.0,
@@ -727,31 +727,31 @@
           "feature_importance": [
             {
               "name": "bmW",
-              "score": 0.0261
-            },
-            {
-              "name": "gs10",
-              "score": 0.0223
-            },
-            {
-              "name": "sm20",
-              "score": 0.0212
+              "score": 0.0262
             },
             {
               "name": "gsW",
-              "score": 0.0212
+              "score": 0.0217
+            },
+            {
+              "name": "gs10",
+              "score": 0.0216
+            },
+            {
+              "name": "sm20",
+              "score": 0.0216
             },
             {
               "name": "bsW",
-              "score": 0.0207
+              "score": 0.0203
             }
           ],
           "prediction": {
             "value": 0,
-            "confidence": 88.9,
+            "confidence": 89.0,
             "probs": {
-              "0": 88.9,
-              "1": 11.1
+              "0": 89.0,
+              "1": 11.0
             }
           },
           "bt_detail": [
@@ -829,67 +829,67 @@
         },
         "sum_exact": {
           "target": "3d_sum_exact",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 8.0,
+            "rf": 6.0,
             "xgb": 4.0,
-            "lgb": 10.0,
+            "lgb": 12.0,
             "ensemble": 6.0,
             "baseline": 4.0,
             "lift_over_baseline": 2.0
           },
           "feature_importance": [
             {
-              "name": "gs20",
+              "name": "bmW",
               "score": 0.02
             },
             {
-              "name": "bmW",
-              "score": 0.0198
+              "name": "gs20",
+              "score": 0.0199
             },
             {
               "name": "bs20",
-              "score": 0.0197
-            },
-            {
-              "name": "ssW",
-              "score": 0.0192
+              "score": 0.0198
             },
             {
               "name": "gsW",
-              "score": 0.0189
+              "score": 0.0192
+            },
+            {
+              "name": "ssW",
+              "score": 0.019
             }
           ],
           "prediction": {
-            "value": 9,
-            "confidence": 30.1,
+            "value": 13,
+            "confidence": 20.2,
             "probs": {
               "0": 0.0,
               "1": 0.2,
               "2": 0.2,
               "3": 0.3,
-              "4": 0.6,
-              "5": 1.0,
+              "4": 0.7,
+              "5": 1.2,
               "6": 1.9,
-              "7": 1.8,
-              "8": 2.3,
-              "9": 30.1,
-              "10": 5.4,
-              "11": 5.8,
-              "12": 4.6,
-              "13": 5.6,
-              "14": 12.6,
-              "15": 6.1,
-              "16": 3.7,
-              "17": 4.7,
-              "18": 3.0,
-              "19": 2.6,
-              "20": 3.2,
-              "21": 1.4,
-              "22": 0.9,
+              "7": 2.2,
+              "8": 3.3,
+              "9": 12.5,
+              "10": 4.1,
+              "11": 5.6,
+              "12": 5.2,
+              "13": 20.2,
+              "14": 10.5,
+              "15": 6.3,
+              "16": 6.1,
+              "17": 5.2,
+              "18": 4.1,
+              "19": 3.3,
+              "20": 2.7,
+              "21": 1.3,
+              "22": 1.4,
               "23": 0.6,
-              "24": 0.7,
+              "24": 0.6,
               "25": 0.2,
               "26": 0.1,
               "27": 0.1
@@ -898,16 +898,9 @@
           "bt_detail": [
             {
               "true": 17,
-              "pred_rf": 15,
-              "pred_xgb": 11,
-              "pred_lgb": 8,
-              "hit": 0
-            },
-            {
-              "true": 17,
               "pred_rf": 14,
               "pred_xgb": 14,
-              "pred_lgb": 8,
+              "pred_lgb": 14,
               "hit": 0
             },
             {
@@ -921,19 +914,19 @@
               "true": 8,
               "pred_rf": 15,
               "pred_xgb": 13,
-              "pred_lgb": 10,
+              "pred_lgb": 13,
               "hit": 0
             },
             {
               "true": 15,
               "pred_rf": 15,
-              "pred_xgb": 9,
+              "pred_xgb": 13,
               "pred_lgb": 13,
               "hit": 1
             },
             {
               "true": 16,
-              "pred_rf": 15,
+              "pred_rf": 13,
               "pred_xgb": 13,
               "pred_lgb": 13,
               "hit": 0
@@ -956,29 +949,36 @@
               "true": 10,
               "pred_rf": 14,
               "pred_xgb": 9,
-              "pred_lgb": 9,
+              "pred_lgb": 15,
               "hit": 0
             },
             {
               "true": 14,
               "pred_rf": 15,
-              "pred_xgb": 9,
+              "pred_xgb": 15,
               "pred_lgb": 15,
+              "hit": 0
+            },
+            {
+              "true": 13,
+              "pred_rf": 15,
+              "pred_xgb": 9,
+              "pred_lgb": 9,
               "hit": 0
             }
           ]
         },
         "span_exact": {
           "target": "3d_span_exact",
-          "data_used": 8845,
+          "data_used": 8846,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 16.0,
-            "xgb": 14.0,
-            "lgb": 8.0,
-            "ensemble": 16.0,
+            "rf": 18.0,
+            "xgb": 12.0,
+            "lgb": 10.0,
+            "ensemble": 18.0,
             "baseline": 16.0,
-            "lift_over_baseline": 0.0
+            "lift_over_baseline": 2.0
           },
           "feature_importance": [
             {
@@ -987,14 +987,14 @@
             },
             {
               "name": "bsW",
-              "score": 0.0197
-            },
-            {
-              "name": "ssW",
               "score": 0.019
             },
             {
-              "name": "gsW",
+              "name": "ssW",
+              "score": 0.0189
+            },
+            {
+              "name": "smW",
               "score": 0.0184
             },
             {
@@ -1003,29 +1003,22 @@
             }
           ],
           "prediction": {
-            "value": 6,
-            "confidence": 17.5,
+            "value": 5,
+            "confidence": 23.4,
             "probs": {
               "0": 0.6,
-              "1": 5.7,
-              "2": 8.9,
-              "3": 15.3,
-              "4": 8.1,
-              "5": 16.4,
-              "6": 17.5,
-              "7": 15.5,
-              "8": 8.2,
-              "9": 3.6
+              "1": 4.9,
+              "2": 7.8,
+              "3": 11.4,
+              "4": 10.7,
+              "5": 23.4,
+              "6": 14.3,
+              "7": 13.8,
+              "8": 9.1,
+              "9": 4.1
             }
           },
           "bt_detail": [
-            {
-              "true": 5,
-              "pred_rf": 5,
-              "pred_xgb": 5,
-              "pred_lgb": 6,
-              "hit": 1
-            },
             {
               "true": 6,
               "pred_rf": 6,
@@ -1037,6 +1030,20 @@
               "true": 4,
               "pred_rf": 5,
               "pred_xgb": 5,
+              "pred_lgb": 6,
+              "hit": 0
+            },
+            {
+              "true": 7,
+              "pred_rf": 5,
+              "pred_xgb": 4,
+              "pred_lgb": 7,
+              "hit": 0
+            },
+            {
+              "true": 3,
+              "pred_rf": 5,
+              "pred_xgb": 7,
               "pred_lgb": 5,
               "hit": 0
             },
@@ -1044,20 +1051,6 @@
               "true": 7,
               "pred_rf": 5,
               "pred_xgb": 4,
-              "pred_lgb": 3,
-              "hit": 0
-            },
-            {
-              "true": 3,
-              "pred_rf": 5,
-              "pred_xgb": 7,
-              "pred_lgb": 7,
-              "hit": 0
-            },
-            {
-              "true": 7,
-              "pred_rf": 5,
-              "pred_xgb": 6,
               "pred_lgb": 5,
               "hit": 0
             },
@@ -1078,8 +1071,8 @@
             {
               "true": 3,
               "pred_rf": 5,
-              "pred_xgb": 7,
-              "pred_lgb": 5,
+              "pred_xgb": 3,
+              "pred_lgb": 3,
               "hit": 0
             },
             {
@@ -1088,6 +1081,13 @@
               "pred_xgb": 5,
               "pred_lgb": 5,
               "hit": 0
+            },
+            {
+              "true": 5,
+              "pred_rf": 5,
+              "pred_xgb": 5,
+              "pred_lgb": 6,
+              "hit": 1
             }
           ]
         }
@@ -1095,68 +1095,66 @@
       "recommendation": {
         "groups": [
           [
+            2,
             6,
-            1,
             3
           ],
           [
             4,
-            9,
+            8,
             3
           ],
           [
+            6,
+            8,
+            3
+          ],
+          [
+            6,
+            5,
+            0
+          ],
+          [
+            6,
             7,
-            3,
             2
           ],
           [
             6,
-            1,
-            5
-          ],
-          [
-            6,
-            3,
-            7
-          ],
-          [
-            9,
-            1,
-            2
+            4,
+            0
           ]
         ],
         "pos_candidates": [
           [
             6,
-            9,
+            2,
+            9
+          ],
+          [
+            8,
+            6,
             0
           ],
           [
-            9,
-            8,
-            1
-          ],
-          [
-            2,
-            9,
-            8
+            0,
+            3,
+            9
           ]
         ],
         "sum_pred": "中(10-17)",
         "markov_hint": [
-          "百位→可能6、9、0",
-          "十位→可能9、1、8",
-          "个位→可能9、2、8"
+          "百位→可能6、2、9",
+          "十位→可能6、8、0",
+          "个位→可能0、3、9"
         ],
         "overdue": [
           [
-            4,
             5,
             6
           ],
           [
             0,
-            2,
             3,
             8
           ],
@@ -1171,25 +1169,25 @@
           "group_bet": {
             "name": "组选类型",
             "pred": "组六",
-            "confidence": 72.5,
+            "confidence": 70.5,
             "suggest": "建议投注：组选6"
           },
           "sum_big_small": {
             "name": "和值大小",
             "pred": "小",
-            "confidence": 51.9,
-            "suggest": "建议投注：和值小（估计概率51.9%）"
+            "confidence": 51.2,
+            "suggest": "建议投注：和值小（估计概率51.2%）"
           },
           "sum_odd_even": {
             "name": "和值奇偶",
-            "pred": "偶",
-            "confidence": 46.3,
-            "suggest": "建议投注：和值偶（由奇数个数预测=2推算，数学恒等关系，非独立预测）"
+            "pred": "奇",
+            "confidence": 41.0,
+            "suggest": "建议投注：和值奇（由奇数个数预测=1推算，数学恒等关系，非独立预测）"
           },
           "span_bet": {
             "name": "跨度",
             "pred": "中跨度(4-6)",
-            "confidence": 41.9,
+            "confidence": 49.5,
             "suggest": "建议投注：中跨度(4-6)"
           }
         },
@@ -1197,22 +1195,20 @@
       },
       "ai_context": {
         "game": "福彩3D",
-        "data_count": 8850,
-        "latest_date": "2026-12-22",
+        "data_count": 8851,
+        "latest_date": "2026-12-23",
         "markov_hint": [
-          "百位→可能6、9、0",
-          "十位→可能9、1、8",
-          "个位→可能9、2、8"
+          "百位→可能6、2、9",
+          "十位→可能6、8、0",
+          "个位→可能0、3、9"
         ],
         "overdue": [
           [
-            4,
             5,
             6
           ],
           [
             0,
-            2,
             3,
             8
           ],
@@ -1226,41 +1222,41 @@
         "sum_pred": "中(10-17)",
         "recommend_groups": [
           [
+            2,
             6,
-            1,
             3
           ],
           [
             4,
-            9,
+            8,
             3
           ],
           [
+            6,
+            8,
+            3
+          ],
+          [
+            6,
+            5,
+            0
+          ],
+          [
+            6,
             7,
-            3,
             2
           ],
           [
             6,
-            1,
-            5
-          ],
-          [
-            6,
-            3,
-            7
-          ],
-          [
-            9,
-            1,
-            2
+            4,
+            0
           ]
         ]
       }
     },
     "ssq": {
       "data_count": 3544,
-      "updated_at": "2026-12-22 14:09",
+      "updated_at": "2026-12-23 14:09",
       "models": {
         "odd": {
           "target": "ssq_odd",
@@ -2202,20 +2198,20 @@
       }
     },
     "kl8": {
-      "data_count": 2163,
-      "updated_at": "2026-12-22 14:12",
+      "data_count": 2164,
+      "updated_at": "2026-12-23 14:12",
       "models": {
         "odd_grp": {
           "target": "kl8_odd_grp",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 58.0,
-            "xgb": 58.0,
-            "lgb": 46.0,
-            "ensemble": 58.0,
-            "baseline": 58.0,
-            "lift_over_baseline": 0.0
+            "rf": 56.0,
+            "xgb": 52.0,
+            "lgb": 50.0,
+            "ensemble": 54.0,
+            "baseline": 56.0,
+            "lift_over_baseline": -2.0
           },
           "feature_importance": [
             {
@@ -2227,35 +2223,28 @@
               "score": 0.0137
             },
             {
-              "name": "ts3",
-              "score": 0.0134
+              "name": "odd10",
+              "score": 0.0135
             },
             {
               "name": "tm20",
-              "score": 0.0132
+              "score": 0.0133
             },
             {
-              "name": "f5m20",
-              "score": 0.0127
+              "name": "n_omit_mean",
+              "score": 0.0132
             }
           ],
           "prediction": {
             "value": 1,
-            "confidence": 82.2,
+            "confidence": 74.4,
             "probs": {
-              "0": 6.7,
-              "1": 82.2,
-              "2": 11.1
+              "0": 9.2,
+              "1": 74.4,
+              "2": 16.5
             }
           },
           "bt_detail": [
-            {
-              "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 1,
-              "pred_lgb": 1,
-              "hit": 1
-            },
             {
               "true": 2,
               "pred_rf": 1,
@@ -2295,8 +2284,15 @@
               "true": 0,
               "pred_rf": 1,
               "pred_xgb": 1,
-              "pred_lgb": 1,
+              "pred_lgb": 2,
               "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 1,
+              "pred_xgb": 1,
+              "pred_lgb": 1,
+              "hit": 1
             },
             {
               "true": 1,
@@ -2313,67 +2309,60 @@
               "hit": 1
             },
             {
-              "true": 1,
+              "true": 0,
               "pred_rf": 1,
               "pred_xgb": 1,
               "pred_lgb": 1,
-              "hit": 1
+              "hit": 0
             }
           ]
         },
         "zone_dom": {
           "target": "kl8_zone_dom",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 48.0,
             "xgb": 28.0,
-            "lgb": 24.0,
-            "ensemble": 30.0,
+            "lgb": 16.0,
+            "ensemble": 32.0,
             "baseline": 48.0,
-            "lift_over_baseline": -18.0
+            "lift_over_baseline": -16.0
           },
           "feature_importance": [
             {
               "name": "tsW",
-              "score": 0.0149
+              "score": 0.0153
             },
             {
               "name": "ts5",
-              "score": 0.0146
-            },
-            {
-              "name": "ts10",
-              "score": 0.0139
+              "score": 0.0142
             },
             {
               "name": "ts3",
-              "score": 0.0137
+              "score": 0.0139
             },
             {
               "name": "n_omit_std",
-              "score": 0.0132
+              "score": 0.0135
+            },
+            {
+              "name": "ts20",
+              "score": 0.0135
             }
           ],
           "prediction": {
             "value": 0,
-            "confidence": 57.7,
+            "confidence": 45.7,
             "probs": {
-              "0": 57.7,
-              "1": 22.4,
-              "2": 9.8,
-              "3": 10.1
+              "0": 45.7,
+              "1": 14.9,
+              "2": 27.8,
+              "3": 11.7
             }
           },
           "bt_detail": [
             {
-              "true": 2,
-              "pred_rf": 0,
-              "pred_xgb": 3,
-              "pred_lgb": 3,
-              "hit": 0
-            },
-            {
               "true": 3,
               "pred_rf": 0,
               "pred_xgb": 3,
@@ -2391,21 +2380,21 @@
               "true": 1,
               "pred_rf": 0,
               "pred_xgb": 3,
+              "pred_lgb": 3,
+              "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 0,
+              "pred_xgb": 3,
+              "pred_lgb": 0,
+              "hit": 0
+            },
+            {
+              "true": 0,
+              "pred_rf": 0,
+              "pred_xgb": 0,
               "pred_lgb": 2,
-              "hit": 0
-            },
-            {
-              "true": 1,
-              "pred_rf": 0,
-              "pred_xgb": 3,
-              "pred_lgb": 0,
-              "hit": 0
-            },
-            {
-              "true": 0,
-              "pred_rf": 0,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
               "hit": 1
             },
             {
@@ -2426,11 +2415,18 @@
               "true": 2,
               "pred_rf": 0,
               "pred_xgb": 3,
-              "pred_lgb": 0,
+              "pred_lgb": 3,
               "hit": 0
             },
             {
               "true": 3,
+              "pred_rf": 0,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 0
+            },
+            {
+              "true": 1,
               "pred_rf": 0,
               "pred_xgb": 0,
               "pred_lgb": 0,
@@ -2440,67 +2436,60 @@
         },
         "tot_grp": {
           "target": "kl8_tot_grp",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 50.0,
-            "xgb": 52.0,
+            "rf": 52.0,
+            "xgb": 56.0,
             "lgb": 50.0,
             "ensemble": 54.0,
-            "baseline": 56.0,
-            "lift_over_baseline": -2.0
+            "baseline": 58.0,
+            "lift_over_baseline": -4.0
           },
           "feature_importance": [
             {
               "name": "ts3",
-              "score": 0.0153
+              "score": 0.0157
             },
             {
               "name": "dg_trend",
-              "score": 0.0148
+              "score": 0.0152
             },
             {
               "name": "tm5",
-              "score": 0.0147
+              "score": 0.0143
             },
             {
               "name": "ts5",
-              "score": 0.0144
+              "score": 0.0133
             },
             {
               "name": "hot_cnt_std",
-              "score": 0.0128
+              "score": 0.013
             }
           ],
           "prediction": {
             "value": 1,
-            "confidence": 69.0,
+            "confidence": 76.7,
             "probs": {
-              "0": 1.0,
-              "1": 69.0,
-              "2": 30.0
+              "0": 0.7,
+              "1": 76.7,
+              "2": 22.6
             }
           },
           "bt_detail": [
             {
               "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 1
-            },
-            {
-              "true": 2,
               "pred_rf": 1,
-              "pred_xgb": 2,
+              "pred_xgb": 1,
               "pred_lgb": 2,
               "hit": 0
             },
             {
               "true": 1,
               "pred_rf": 1,
-              "pred_xgb": 2,
-              "pred_lgb": 1,
+              "pred_xgb": 1,
+              "pred_lgb": 2,
               "hit": 1
             },
             {
@@ -2519,10 +2508,10 @@
             },
             {
               "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 1,
+              "pred_rf": 2,
+              "pred_xgb": 2,
               "pred_lgb": 2,
-              "hit": 1
+              "hit": 0
             },
             {
               "true": 1,
@@ -2535,13 +2524,13 @@
               "true": 2,
               "pred_rf": 1,
               "pred_xgb": 2,
-              "pred_lgb": 2,
+              "pred_lgb": 1,
               "hit": 0
             },
             {
               "true": 2,
               "pred_rf": 1,
-              "pred_xgb": 1,
+              "pred_xgb": 2,
               "pred_lgb": 1,
               "hit": 0
             },
@@ -2551,17 +2540,24 @@
               "pred_xgb": 1,
               "pred_lgb": 1,
               "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 1,
+              "pred_xgb": 1,
+              "pred_lgb": 1,
+              "hit": 1
             }
           ]
         },
         "big_grp": {
           "target": "kl8_big_grp",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 56.0,
-            "xgb": 52.0,
-            "lgb": 40.0,
+            "xgb": 50.0,
+            "lgb": 50.0,
             "ensemble": 52.0,
             "baseline": 56.0,
             "lift_over_baseline": -4.0
@@ -2569,47 +2565,40 @@
           "feature_importance": [
             {
               "name": "n_omit_std",
-              "score": 0.0163
-            },
-            {
-              "name": "tm5",
-              "score": 0.0158
+              "score": 0.0167
             },
             {
               "name": "ts5",
-              "score": 0.0145
+              "score": 0.0152
             },
             {
               "name": "road0_mean20",
-              "score": 0.0134
+              "score": 0.015
             },
             {
-              "name": "n_omit_mean",
-              "score": 0.0133
+              "name": "tm5",
+              "score": 0.015
+            },
+            {
+              "name": "tsW",
+              "score": 0.0127
             }
           ],
           "prediction": {
             "value": 1,
-            "confidence": 72.0,
+            "confidence": 63.1,
             "probs": {
-              "0": 16.9,
-              "1": 72.0,
-              "2": 11.1
+              "0": 23.5,
+              "1": 63.1,
+              "2": 13.4
             }
           },
           "bt_detail": [
             {
               "true": 1,
               "pred_rf": 1,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 1
-            },
-            {
-              "true": 1,
-              "pred_rf": 1,
               "pred_xgb": 1,
-              "pred_lgb": 2,
+              "pred_lgb": 1,
               "hit": 1
             },
             {
@@ -2663,6 +2652,13 @@
             },
             {
               "true": 2,
+              "pred_rf": 1,
+              "pred_xgb": 1,
+              "pred_lgb": 1,
+              "hit": 0
+            },
+            {
+              "true": 0,
               "pred_rf": 1,
               "pred_xgb": 1,
               "pred_lgb": 1,
@@ -2672,57 +2668,50 @@
         },
         "five_dom": {
           "target": "kl8_five_dom",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 40.0,
+            "rf": 44.0,
             "xgb": 30.0,
-            "lgb": 28.0,
-            "ensemble": 36.0,
-            "baseline": 40.0,
-            "lift_over_baseline": -4.0
+            "lgb": 30.0,
+            "ensemble": 32.0,
+            "baseline": 42.0,
+            "lift_over_baseline": -10.0
           },
           "feature_importance": [
             {
-              "name": "ts3",
+              "name": "ts20",
               "score": 0.0161
             },
             {
+              "name": "ts3",
+              "score": 0.0157
+            },
+            {
               "name": "ts10",
-              "score": 0.015
-            },
-            {
-              "name": "tm5",
-              "score": 0.0148
-            },
-            {
-              "name": "ts20",
-              "score": 0.0147
+              "score": 0.0153
             },
             {
               "name": "tmW",
-              "score": 0.0145
+              "score": 0.0143
+            },
+            {
+              "name": "tm5",
+              "score": 0.0141
             }
           ],
           "prediction": {
             "value": 0,
-            "confidence": 46.4,
+            "confidence": 51.6,
             "probs": {
-              "0": 46.4,
-              "1": 29.1,
-              "2": 9.4,
-              "3": 7.6,
-              "4": 7.6
+              "0": 51.6,
+              "1": 18.5,
+              "2": 9.3,
+              "3": 12.8,
+              "4": 7.9
             }
           },
           "bt_detail": [
-            {
-              "true": 3,
-              "pred_rf": 0,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 0
-            },
             {
               "true": 4,
               "pred_rf": 0,
@@ -2740,7 +2729,7 @@
             {
               "true": 2,
               "pred_rf": 0,
-              "pred_xgb": 0,
+              "pred_xgb": 3,
               "pred_lgb": 4,
               "hit": 0
             },
@@ -2762,7 +2751,7 @@
               "true": 1,
               "pred_rf": 0,
               "pred_xgb": 0,
-              "pred_lgb": 0,
+              "pred_lgb": 2,
               "hit": 0
             },
             {
@@ -2785,12 +2774,19 @@
               "pred_xgb": 0,
               "pred_lgb": 0,
               "hit": 0
+            },
+            {
+              "true": 0,
+              "pred_rf": 0,
+              "pred_xgb": 1,
+              "pred_lgb": 0,
+              "hit": 1
             }
           ]
         },
         "consec_grp": {
           "target": "kl8_consec_grp",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 86.0,
@@ -2802,43 +2798,36 @@
           },
           "feature_importance": [
             {
-              "name": "mx20",
-              "score": 0.0173
+              "name": "ts5",
+              "score": 0.0175
             },
             {
-              "name": "ts5",
-              "score": 0.0173
+              "name": "mx20",
+              "score": 0.0174
             },
             {
               "name": "mx10",
-              "score": 0.0172
+              "score": 0.017
             },
             {
               "name": "hot_cnt_std",
-              "score": 0.0161
+              "score": 0.016
             },
             {
-              "name": "n_omit_std",
-              "score": 0.016
+              "name": "n_omit_mean",
+              "score": 0.0155
             }
           ],
           "prediction": {
             "value": 2,
-            "confidence": 89.0,
+            "confidence": 93.8,
             "probs": {
               "0": 0.2,
-              "1": 10.8,
-              "2": 89.0
+              "1": 6.0,
+              "2": 93.8
             }
           },
           "bt_detail": [
-            {
-              "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 1
-            },
             {
               "true": 2,
               "pred_rf": 2,
@@ -2901,61 +2890,61 @@
               "pred_xgb": 2,
               "pred_lgb": 2,
               "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 1
             }
           ]
         },
         "range_grp": {
           "target": "kl8_range_grp",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 80.0,
-            "xgb": 80.0,
-            "lgb": 80.0,
-            "ensemble": 80.0,
-            "baseline": 80.0,
+            "rf": 82.0,
+            "xgb": 82.0,
+            "lgb": 82.0,
+            "ensemble": 82.0,
+            "baseline": 82.0,
             "lift_over_baseline": 0.0
           },
           "feature_importance": [
             {
               "name": "n_last_draw_omit_mean",
-              "score": 0.0173
+              "score": 0.0174
             },
             {
               "name": "ts10",
-              "score": 0.0156
+              "score": 0.0168
             },
             {
               "name": "ts5",
-              "score": 0.0153
+              "score": 0.0151
             },
             {
               "name": "rep_trend",
-              "score": 0.015
+              "score": 0.0151
             },
             {
               "name": "n_omit_std",
-              "score": 0.0147
+              "score": 0.0137
             }
           ],
           "prediction": {
             "value": 2,
             "confidence": 93.7,
             "probs": {
-              "0": 0.2,
+              "0": 0.3,
               "1": 6.1,
               "2": 93.7
             }
           },
           "bt_detail": [
             {
-              "true": 1,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 0
-            },
-            {
               "true": 2,
               "pred_rf": 2,
               "pred_xgb": 2,
@@ -3003,6 +2992,13 @@
               "pred_xgb": 2,
               "pred_lgb": 2,
               "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 1
             },
             {
               "true": 2,
@@ -3022,48 +3018,97 @@
         },
         "repeat_grp": {
           "target": "kl8_repeat_grp",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
             "rf": 52.0,
-            "xgb": 56.0,
-            "lgb": 46.0,
-            "ensemble": 54.0,
-            "baseline": 42.0,
-            "lift_over_baseline": 12.0
+            "xgb": 44.0,
+            "lgb": 44.0,
+            "ensemble": 52.0,
+            "baseline": 44.0,
+            "lift_over_baseline": 8.0
           },
           "feature_importance": [
             {
               "name": "hot_cnt_std",
-              "score": 0.0166
+              "score": 0.0174
             },
             {
               "name": "n_omit_std",
-              "score": 0.0155
+              "score": 0.0157
             },
             {
               "name": "tsW",
-              "score": 0.0153
+              "score": 0.0152
             },
             {
               "name": "oddW",
-              "score": 0.013
+              "score": 0.0131
             },
             {
-              "name": "tm10",
-              "score": 0.0128
+              "name": "tm20",
+              "score": 0.0127
             }
           ],
           "prediction": {
             "value": 2,
-            "confidence": 57.1,
+            "confidence": 43.6,
             "probs": {
-              "0": 31.2,
-              "1": 11.6,
-              "2": 57.1
+              "0": 35.7,
+              "1": 20.7,
+              "2": 43.6
             }
           },
           "bt_detail": [
+            {
+              "true": 0,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 2,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 2,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 1
+            },
+            {
+              "true": 2,
+              "pred_rf": 2,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 1
+            },
+            {
+              "true": 0,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 0
+            },
+            {
+              "true": 0,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 1,
+              "hit": 1
+            },
             {
               "true": 2,
               "pred_rf": 2,
@@ -3072,10 +3117,126 @@
               "hit": 1
             },
             {
+              "true": 1,
+              "pred_rf": 2,
+              "pred_xgb": 0,
+              "pred_lgb": 1,
+              "hit": 0
+            },
+            {
               "true": 0,
               "pred_rf": 2,
               "pred_xgb": 2,
               "pred_lgb": 2,
+              "hit": 0
+            }
+          ]
+        },
+        "diag_grp": {
+          "target": "kl8_diag_grp",
+          "data_used": 2159,
+          "backtest_periods": 50,
+          "accuracy": {
+            "rf": 26.0,
+            "xgb": 36.0,
+            "lgb": 34.0,
+            "ensemble": 30.0,
+            "baseline": 42.0,
+            "lift_over_baseline": -12.0
+          },
+          "feature_importance": [
+            {
+              "name": "ts3",
+              "score": 0.017
+            },
+            {
+              "name": "cg5",
+              "score": 0.0169
+            },
+            {
+              "name": "n_omit_std",
+              "score": 0.0153
+            },
+            {
+              "name": "cg3",
+              "score": 0.0141
+            },
+            {
+              "name": "ts20",
+              "score": 0.0135
+            }
+          ],
+          "prediction": {
+            "value": 1,
+            "confidence": 45.3,
+            "probs": {
+              "0": 27.5,
+              "1": 45.3,
+              "2": 27.2
+            }
+          },
+          "bt_detail": [
+            {
+              "true": 1,
+              "pred_rf": 1,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 1
+            },
+            {
+              "true": 0,
+              "pred_rf": 1,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 2,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 2,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 1
+            },
+            {
+              "true": 2,
+              "pred_rf": 1,
+              "pred_xgb": 2,
+              "pred_lgb": 2,
+              "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 1,
+              "pred_xgb": 0,
+              "pred_lgb": 0,
+              "hit": 0
+            },
+            {
+              "true": 1,
+              "pred_rf": 1,
+              "pred_xgb": 1,
+              "pred_lgb": 0,
+              "hit": 1
+            },
+            {
+              "true": 1,
+              "pred_rf": 0,
+              "pred_xgb": 1,
+              "pred_lgb": 0,
               "hit": 0
             },
             {
@@ -3084,190 +3245,25 @@
               "pred_xgb": 0,
               "pred_lgb": 0,
               "hit": 0
-            },
-            {
-              "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 1
-            },
-            {
-              "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 1
-            },
-            {
-              "true": 0,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 0
-            },
-            {
-              "true": 0,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 1,
-              "hit": 0
-            },
-            {
-              "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 1,
-              "hit": 1
-            },
-            {
-              "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 0,
-              "hit": 1
-            },
-            {
-              "true": 1,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 0,
-              "hit": 0
-            }
-          ]
-        },
-        "diag_grp": {
-          "target": "kl8_diag_grp",
-          "data_used": 2158,
-          "backtest_periods": 50,
-          "accuracy": {
-            "rf": 28.0,
-            "xgb": 36.0,
-            "lgb": 34.0,
-            "ensemble": 32.0,
-            "baseline": 42.0,
-            "lift_over_baseline": -10.0
-          },
-          "feature_importance": [
-            {
-              "name": "cg5",
-              "score": 0.0175
-            },
-            {
-              "name": "ts3",
-              "score": 0.0167
-            },
-            {
-              "name": "n_omit_std",
-              "score": 0.0152
-            },
-            {
-              "name": "ts20",
-              "score": 0.0142
-            },
-            {
-              "name": "cg3",
-              "score": 0.0134
-            }
-          ],
-          "prediction": {
-            "value": 0,
-            "confidence": 38.6,
-            "probs": {
-              "0": 38.6,
-              "1": 37.1,
-              "2": 24.3
-            }
-          },
-          "bt_detail": [
-            {
-              "true": 0,
-              "pred_rf": 1,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 0
-            },
-            {
-              "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 1
-            },
-            {
-              "true": 0,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 0,
-              "hit": 0
-            },
-            {
-              "true": 1,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 0
-            },
-            {
-              "true": 1,
-              "pred_rf": 2,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 0
-            },
-            {
-              "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
-              "pred_lgb": 2,
-              "hit": 1
-            },
-            {
-              "true": 2,
-              "pred_rf": 1,
-              "pred_xgb": 2,
-              "pred_lgb": 1,
-              "hit": 0
-            },
-            {
-              "true": 2,
-              "pred_rf": 1,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 0
-            },
-            {
-              "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 1
-            },
-            {
-              "true": 1,
-              "pred_rf": 1,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 1
             }
           ]
         },
         "hot_grp": {
           "target": "kl8_hot_grp",
-          "data_used": 2158,
+          "data_used": 2159,
           "backtest_periods": 50,
           "accuracy": {
-            "rf": 36.0,
-            "xgb": 38.0,
+            "rf": 38.0,
+            "xgb": 36.0,
             "lgb": 36.0,
-            "ensemble": 34.0,
+            "ensemble": 36.0,
             "baseline": 32.0,
-            "lift_over_baseline": 2.0
+            "lift_over_baseline": 4.0
           },
           "feature_importance": [
             {
               "name": "ts10",
-              "score": 0.0189
+              "score": 0.0199
             },
             {
               "name": "tm3",
@@ -3275,7 +3271,7 @@
             },
             {
               "name": "ts5",
-              "score": 0.0166
+              "score": 0.0165
             },
             {
               "name": "n_last_draw_omit_mean",
@@ -3283,26 +3279,19 @@
             },
             {
               "name": "ts20",
-              "score": 0.0136
+              "score": 0.0142
             }
           ],
           "prediction": {
-            "value": 1,
-            "confidence": 36.0,
+            "value": 0,
+            "confidence": 45.9,
             "probs": {
-              "0": 29.0,
-              "1": 36.0,
-              "2": 35.0
+              "0": 45.9,
+              "1": 15.3,
+              "2": 38.8
             }
           },
           "bt_detail": [
-            {
-              "true": 2,
-              "pred_rf": 0,
-              "pred_xgb": 0,
-              "pred_lgb": 0,
-              "hit": 0
-            },
             {
               "true": 0,
               "pred_rf": 0,
@@ -3328,7 +3317,7 @@
               "true": 2,
               "pred_rf": 0,
               "pred_xgb": 0,
-              "pred_lgb": 1,
+              "pred_lgb": 0,
               "hit": 0
             },
             {
@@ -3361,126 +3350,133 @@
             },
             {
               "true": 2,
-              "pred_rf": 2,
-              "pred_xgb": 2,
+              "pred_rf": 0,
+              "pred_xgb": 0,
               "pred_lgb": 2,
-              "hit": 1
+              "hit": 0
+            },
+            {
+              "true": 2,
+              "pred_rf": 0,
+              "pred_xgb": 0,
+              "pred_lgb": 2,
+              "hit": 0
             }
           ]
         }
       },
       "ball_model": {
         "probs": [
-          0.23433,
-          0.24899,
-          0.24786,
-          0.22348,
-          0.2326,
-          0.24708,
-          0.2573,
-          0.25121,
-          0.25796,
-          0.24308,
-          0.24666,
-          0.24114,
-          0.26024,
-          0.2438,
-          0.2489,
-          0.24173,
-          0.23784,
-          0.24977,
-          0.2524,
-          0.24218,
-          0.23385,
-          0.2396,
-          0.25904,
-          0.25653,
-          0.26887,
-          0.24463,
-          0.25303,
-          0.24786,
-          0.24326,
-          0.24988,
-          0.25714,
-          0.24377,
-          0.25794,
-          0.24402,
-          0.25223,
-          0.25041,
-          0.26752,
-          0.25662,
-          0.26143,
-          0.25605,
-          0.25355,
-          0.25136,
-          0.25104,
-          0.27843,
-          0.24947,
-          0.24731,
-          0.25658,
-          0.2544,
-          0.24908,
-          0.25766,
-          0.24368,
-          0.25244,
-          0.26181,
-          0.26211,
-          0.24278,
-          0.24461,
-          0.24065,
-          0.25307,
-          0.24694,
-          0.24439,
-          0.2473,
-          0.24015,
-          0.27144,
-          0.24498,
-          0.29104,
-          0.26183,
-          0.2462,
-          0.24568,
-          0.23967,
-          0.24499,
-          0.24719,
-          0.25516,
-          0.26135,
-          0.24641,
-          0.24402,
-          0.21645,
-          0.24592,
-          0.25397,
-          0.26278,
-          0.23989
+          0.23957,
+          0.24357,
+          0.2752,
+          0.24871,
+          0.23662,
+          0.24353,
+          0.25895,
+          0.25474,
+          0.26633,
+          0.26962,
+          0.24229,
+          0.23896,
+          0.27694,
+          0.24748,
+          0.23878,
+          0.24559,
+          0.24794,
+          0.24397,
+          0.25802,
+          0.23284,
+          0.24147,
+          0.24245,
+          0.26681,
+          0.24424,
+          0.25262,
+          0.2636,
+          0.25226,
+          0.25023,
+          0.2494,
+          0.23812,
+          0.24464,
+          0.23031,
+          0.25025,
+          0.25669,
+          0.2707,
+          0.23137,
+          0.27139,
+          0.25863,
+          0.28046,
+          0.23899,
+          0.24931,
+          0.23372,
+          0.24566,
+          0.24861,
+          0.23731,
+          0.22808,
+          0.25601,
+          0.26336,
+          0.24894,
+          0.24262,
+          0.24573,
+          0.25691,
+          0.26401,
+          0.2688,
+          0.23792,
+          0.29439,
+          0.23163,
+          0.26053,
+          0.25087,
+          0.22708,
+          0.25094,
+          0.23378,
+          0.25707,
+          0.23961,
+          0.2463,
+          0.24883,
+          0.24686,
+          0.25526,
+          0.25257,
+          0.24151,
+          0.24003,
+          0.25736,
+          0.25931,
+          0.23662,
+          0.24854,
+          0.24632,
+          0.25647,
+          0.24676,
+          0.25847,
+          0.24159
         ],
         "eval": {
           "draws": 100,
-          "top6_hit": 1.51,
+          "top6_hit": 1.61,
           "top6_random": 1.5,
-          "top10_hit": 2.61,
+          "top10_hit": 2.5,
           "top10_random": 2.5,
-          "logloss": 0.56248,
+          "logloss": 0.56249,
           "logloss_base": 0.56234
         },
         "importance": [
           {
-            "name": "近30期热度排名",
-            "score": 0.2062
+            "name": "近5比近100热度",
+            "score": 0.1862
           },
           {
-            "name": "近5比近100热度",
-            "score": 0.1729
+            "name": "近30期热度排名",
+            "score": 0.1833
           },
           {
             "name": "近100期率",
-            "score": 0.1224
+            "score": 0.1419
           },
           {
             "name": "遗漏",
-            "score": 0.0948
+            "score": 0.0871
           },
           {
             "name": "上期斜连个数",
-            "score": 0.0929
+            "score": 0.0871
           }
         ],
         "n_train_draws": 1500
@@ -3493,22 +3489,22 @@
             "tip": "4球全中，赔率最高",
             "groups": [
               [
-                5,
-                7,
-                10,
-                14
+                1,
+                3,
+                6,
+                8
+              ],
+              [
+                3,
+                6,
+                8,
+                15
               ],
               [
                 1,
-                2,
-                5,
-                14
-              ],
-              [
-                2,
-                5,
-                10,
-                17
+                3,
+                4,
+                10
               ]
             ]
           },
@@ -3518,25 +3514,25 @@
             "tip": "5球，赔率与命中率均衡",
             "groups": [
               [
-                5,
-                7,
-                10,
-                14,
-                77
-              ],
-              [
-                5,
-                10,
-                14,
-                25,
-                77
-              ],
-              [
                 1,
                 3,
+                6,
+                8,
+                12
+              ],
+              [
+                2,
+                3,
+                4,
+                6,
+                7
+              ],
+              [
+                3,
                 7,
+                8,
                 14,
-                77
+                15
               ]
             ]
           },
@@ -3546,14 +3542,14 @@
             "tip": "8球覆盖C(8,5)=56注",
             "groups": [
               [
-                5,
-                9,
+                1,
+                3,
+                4,
+                6,
+                7,
+                8,
                 10,
-                14,
-                61,
-                72,
-                74,
-                75
+                13
               ]
             ]
           },
@@ -3563,28 +3559,28 @@
             "tip": "6球，主流推荐玩法",
             "groups": [
               [
-                5,
+                3,
+                6,
+                8,
+                11,
                 14,
-                28,
-                49,
-                54,
-                77
+                15
               ],
               [
-                5,
-                10,
-                17,
-                20,
-                54,
-                77
-              ],
-              [
-                5,
+                1,
+                3,
+                4,
                 7,
                 8,
-                12,
-                28,
-                77
+                10
+              ],
+              [
+                1,
+                3,
+                4,
+                5,
+                8,
+                10
               ]
             ]
           },
@@ -3594,26 +3590,26 @@
             "tip": "9球，高赔率搏奖",
             "groups": [
               [
-                1,
                 2,
+                3,
+                5,
+                6,
+                8,
                 9,
-                10,
                 13,
-                14,
-                20,
-                28,
-                75
+                35,
+                56
               ],
               [
+                2,
+                3,
                 5,
-                7,
+                6,
                 8,
+                9,
                 12,
-                14,
-                49,
-                51,
-                74,
-                77
+                35,
+                56
               ]
             ]
           },
@@ -3623,16 +3619,16 @@
             "tip": "10球，最高赔率",
             "groups": [
               [
+                2,
+                3,
                 5,
-                7,
+                6,
                 8,
-                12,
-                25,
-                54,
-                61,
-                64,
-                72,
-                77
+                9,
+                13,
+                35,
+                56,
+                78
               ]
             ]
           }
@@ -3645,180 +3641,177 @@
         "range_pred": "分散(≥70)",
         "hot_nums": [
           17,
-          56,
           9,
-          57,
-          77,
+          56,
+          44,
           14,
           49,
-          13,
-          44,
-          5,
-          19,
           10,
-          76,
+          13,
+          77,
+          5,
           4,
-          48
+          57,
+          12,
+          76,
+          19
         ],
         "repeat_pred": "重号多(≥6个)",
-        "diag_pred": "斜连少(≤5个)",
-        "hot_hit_pred": "热点命中适中(5个)",
+        "diag_pred": "斜连适中(6-7个)",
+        "hot_hit_pred": "热点命中少(≤4个)",
         "repeat_cand": [
-          5,
+          1,
+          4,
+          8,
           10,
-          14,
-          17,
-          20,
-          25,
-          28,
-          43,
-          49,
-          51,
-          54,
-          59,
-          61,
-          64,
-          67,
-          72,
-          74,
-          75,
-          76,
-          77
+          12,
+          19,
+          22,
+          23,
+          30,
+          31,
+          34,
+          35,
+          40,
+          44,
+          46,
+          53,
+          56,
+          65,
+          66,
+          78
         ],
         "diag_cand": [
-          4,
-          6,
+          2,
+          3,
+          5,
+          7,
           9,
           11,
           13,
-          15,
-          16,
           18,
-          19,
+          20,
           21,
           24,
-          26,
-          27,
           29,
-          42,
-          44,
-          48,
-          50,
+          32,
+          33,
+          36,
+          39,
+          41,
+          43,
+          45,
+          47,
           52,
-          53,
+          54,
           55,
-          58,
-          60,
-          62,
-          63,
-          65,
-          66,
-          68,
-          71,
-          73,
-          78
+          57,
+          64,
+          67,
+          77,
+          79
         ],
         "ball_scores": [
-          0.3487,
-          0.3595,
-          0.3553,
-          0.2611,
-          0.393,
-          0.2611,
-          0.3637,
-          0.3512,
-          0.2763,
-          0.3877,
-          0.2564,
-          0.3409,
-          0.2688,
-          0.3904,
+          0.3615,
+          0.3138,
+          0.3508,
+          0.3474,
+          0.2995,
+          0.3262,
+          0.3288,
+          0.3452,
+          0.3225,
+          0.3496,
+          0.3052,
+          0.3195,
+          0.3276,
+          0.3148,
+          0.3251,
+          0.309,
+          0.278,
+          0.2401,
+          0.2877,
+          0.2297,
+          0.2163,
+          0.2294,
+          0.2577,
+          0.2021,
+          0.2425,
+          0.24,
+          0.2442,
+          0.237,
+          0.2164,
+          0.2388,
+          0.2492,
+          0.193,
+          0.212,
+          0.2409,
           0.2576,
-          0.2412,
-          0.3461,
-          0.2194,
-          0.2378,
-          0.3334,
-          0.1741,
-          0.2462,
-          0.2547,
-          0.1941,
-          0.3212,
-          0.1895,
-          0.194,
-          0.2961,
-          0.185,
-          0.2613,
-          0.2664,
-          0.245,
-          0.2364,
-          0.2263,
-          0.2311,
-          0.2411,
-          0.2518,
-          0.2452,
-          0.2378,
-          0.235,
-          0.2455,
-          0.1764,
-          0.2618,
-          0.1863,
-          0.2351,
-          0.2303,
-          0.2403,
-          0.1831,
-          0.2845,
-          0.1804,
-          0.274,
-          0.1756,
-          0.1788,
-          0.2897,
-          0.1723,
-          0.2421,
-          0.2335,
-          0.171,
-          0.2622,
-          0.1613,
-          0.2748,
-          0.1664,
-          0.1896,
-          0.267,
-          0.1973,
-          0.1792,
-          0.2626,
-          0.168,
-          0.2322,
-          0.2345,
-          0.1707,
-          0.2818,
-          0.1819,
-          0.2772,
-          0.2833,
-          0.2625,
-          0.3054,
-          0.1856,
-          0.2591,
-          0.2553
+          0.1876,
+          0.2489,
+          0.2306,
+          0.2308,
+          0.2202,
+          0.2231,
+          0.2225,
+          0.2154,
+          0.2316,
+          0.2123,
+          0.2238,
+          0.2233,
+          0.2389,
+          0.242,
+          0.2306,
+          0.2416,
+          0.2199,
+          0.2651,
+          0.2298,
+          0.2117,
+          0.2766,
+          0.1979,
+          0.242,
+          0.2366,
+          0.2079,
+          0.2336,
+          0.2129,
+          0.2381,
+          0.1925,
+          0.2349,
+          0.2264,
+          0.2021,
+          0.229,
+          0.2293,
+          0.2131,
+          0.2228,
+          0.2292,
+          0.2427,
+          0.222,
+          0.2402,
+          0.227,
+          0.2235,
+          0.2475,
+          0.2306,
+          0.2328
         ],
         "cold_nums": [
           54,
+          52,
           68,
-          1,
           18,
           29,
           39,
-          64,
           60,
           62,
-          41
+          41,
+          64
         ],
         "overdue": [],
         "note": "综合ML区间预测(区间/五行/大数/连续/极差)+遗漏分析+区间均衡，选四3注/选五3注/复式1注/选六3注/选九2注/选十1注，仅供娱乐。"
       },
       "ai_context": {
         "game": "快乐8",
-        "data_count": 2163,
-        "latest_date": "2026-12-22",
+        "data_count": 2164,
+        "latest_date": "2026-12-23",
         "zone_pred": "1-20区",
         "total_pred": "中(640-819)",
         "five_pred": "1-16",
@@ -3826,46 +3819,46 @@
         "consec_pred": "较多连续(≥3组)",
         "range_pred": "分散(≥70)",
         "repeat_pred": "重号多(≥6个)",
-        "diag_pred": "斜连少(≤5个)",
-        "hot_hit_pred": "热点命中适中(5个)",
+        "diag_pred": "斜连适中(6-7个)",
+        "hot_hit_pred": "热点命中少(≤4个)",
         "overdue": [],
         "hot_nums": [
           17,
-          56,
           9,
-          57,
-          77,
+          56,
+          44,
           14,
           49,
-          13,
-          44,
-          5,
-          19,
           10,
-          76,
+          13,
+          77,
+          5,
           4,
-          48
+          57,
+          12,
+          76,
+          19
         ]
       }
     }
   },
   "backtest": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "games": {
       "3d": {
-        "prediction_generated_at": "2026-12-21 13:48",
-        "actual_qihao": "2026342",
-        "actual_date": "2026-12-22",
+        "prediction_generated_at": "2026-12-22 14:02",
+        "actual_qihao": "2026343",
+        "actual_date": "2026-12-23",
         "actual": [
-          7,
-          7,
-          0
+          4,
+          2,
+          7
         ],
         "hit_count": 0,
         "partial_count": 0
       },
       "ssq": {
-        "prediction_generated_at": "2026-12-21 13:54",
+        "prediction_generated_at": "2026-12-22 14:09",
         "actual_qihao": "2026147",
         "actual_date": "2026-12-22",
         "actual_red": [
@@ -3884,52 +3877,52 @@
           },
           {
             "red_hit": 0,
+            "blue_hit": 0
+          },
+          {
+            "red_hit": 0,
             "blue_hit": 1
           },
           {
-            "red_hit": 1,
-            "blue_hit": 0
-          },
-          {
-            "red_hit": 1,
-            "blue_hit": 0
-          },
-          {
             "red_hit": 0,
             "blue_hit": 0
           },
           {
             "red_hit": 0,
+            "blue_hit": 0
+          },
+          {
+            "red_hit": 1,
             "blue_hit": 0
           }
         ],
         "best_red_hit": 1
       },
       "kl8": {
-        "prediction_generated_at": "2026-12-21 13:57",
-        "actual_qihao": "2026342",
-        "actual_date": "2026-12-22",
+        "prediction_generated_at": "2026-12-22 14:12",
+        "actual_qihao": "2026343",
+        "actual_date": "2026-12-23",
         "actual": [
-          5,
+          1,
+          4,
+          8,
           10,
-          14,
-          17,
-          20,
-          25,
-          28,
-          43,
-          49,
-          51,
-          54,
-          59,
-          61,
-          64,
-          67,
-          72,
-          74,
-          75,
-          76,
-          77
+          12,
+          19,
+          22,
+          23,
+          30,
+          31,
+          34,
+          35,
+          40,
+          44,
+          46,
+          53,
+          56,
+          65,
+          66,
+          78
         ],
         "play_results": {
           "xuan4": {
@@ -3937,71 +3930,71 @@
             "balls": 4,
             "groups": [
               {
-                "hit": 2,
+                "hit": 1,
                 "balls": 4,
                 "won": false
               },
               {
-                "hit": 3,
+                "hit": 1,
                 "balls": 4,
                 "won": false
               },
               {
-                "hit": 2,
+                "hit": 1,
                 "balls": 4,
                 "won": false
               }
             ],
             "any_won": false,
-            "best_hit": 3
+            "best_hit": 1
           },
           "xuan5": {
             "name": "选五",
             "balls": 5,
             "groups": [
               {
-                "hit": 2,
+                "hit": 1,
                 "balls": 5,
                 "won": false
               },
               {
-                "hit": 2,
+                "hit": 1,
                 "balls": 5,
                 "won": false
               },
               {
-                "hit": 3,
+                "hit": 1,
                 "balls": 5,
                 "won": false
               }
             ],
             "any_won": false,
-            "best_hit": 3
+            "best_hit": 1
           },
           "xuan5_fu": {
             "name": "选五复式",
             "balls": 5,
             "groups": [
               {
-                "hit": 2,
+                "hit": 1,
                 "balls": 5,
                 "won": false
               }
             ],
             "any_won": false,
-            "best_hit": 2
+            "best_hit": 1
           },
           "xuan6": {
             "name": "选六",
             "balls": 6,
             "groups": [
               {
-                "hit": 2,
+                "hit": 0,
                 "balls": 6,
                 "won": false
               },
               {
-                "hit": 2,
+                "hit": 1,
                 "balls": 6,
                 "won": false
               },
@@ -4019,34 +4012,34 @@
             "balls": 9,
             "groups": [
               {
-                "hit": 3,
+                "hit": 2,
                 "balls": 9,
                 "won": false
               },
               {
-                "hit": 3,
+                "hit": 2,
                 "balls": 9,
                 "won": false
               }
             ],
             "any_won": false,
-            "best_hit": 3
+            "best_hit": 2
           },
           "xuan10": {
             "name": "选十",
             "balls": 10,
             "groups": [
               {
-                "hit": 3,
+                "hit": 2,
                 "balls": 10,
                 "won": false
               }
             ],
             "any_won": false,
-            "best_hit": 3
+            "best_hit": 2
           }
         },
-        "best_hit": 3
+        "best_hit": 2
       }
     }
   },
