@@ -2888,6 +2888,17 @@ function gtComboNums(pairs){
   }
   return Object.values(out).sort((x,y)=> y.k-x.k || y.sum-x.sum || x.num.localeCompare(y.num));
 }
+/* 组合号码之间的两号共现（不分位置）：123 和 325 都含 2、3 → 2-3 记 2 次。
+   每个号里相同的组合只算一次；只列出现 ≥2 次的；点住可看是哪些号 */
+function comboPairChips(combos){
+  const m = {};
+  combos.forEach(o=>{
+    const d = o.num.split('').map(Number);
+    new Set([[0,1],[0,2],[1,2]].map(([i,j])=>[d[i],d[j]].sort((a,b)=>a-b).join('-'))).forEach(k=>{ (m[k] = m[k] || []).push(o.num); });
+  });
+  return Object.entries(m).filter(e=>e[1].length>=2).sort((a,b)=> b[1].length-a[1].length || a[0].localeCompare(b[0]))
+    .map(([k,v])=>`<span title="${v.join(' ')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${k}<span style="color:#f59e0b;font-weight:600;">×${v.length}</span></span>`).join('');
+}
 /* 3D采样注的频率统计卡片：显示在"推荐/采样"两栏下方，数据来自RL脚本返回的 sampled_stats。
    每个统计项做成不可拆分的小块(nowrap)：一行放不下时整块换到下一行，不会把"3-7×4"从中间断开。 */
 function renderD3SampleStats(st, shownCount){
@@ -2922,6 +2933,7 @@ function renderD3SampleStats(st, shownCount){
     if(combos.length){
       const chipC = o => `<span title="${o.src.join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`;
       h += row('组合号码', combos.map(chipC).join('') + note(`共${combos.length}个`));
+      h += row('组合两共', comboPairChips(combos) || note('无重复出现的两号'));
     }
   }
   h += row('和值', (st.sum_count||[]).map(p=>chip(p[0],p[1],false)).join(''));
@@ -3381,7 +3393,7 @@ function mvCluster(combos, D){
   }
   return {clusters, loose: rest.map(o=>o.num).sort()};
 }
-function mvClusterRows(combos, D, note, score){
+function mvClusterRows(combos, D, note){
   const R = mvCluster(combos, D), P = ['百','十','个'];
   const change = (c,n) => [0,1,2].map(i=>{ const v = (Number(n[i])-Number(c[i])+15)%10-5; return v ? `${P[i]}${v>0?'+':''}${v}` : ''; }).join('');
   let h = `<div style="margin:8px 0 3px;color:#888;">聚类（围绕中心号的微调变形）：</div>`;
@@ -3389,29 +3401,12 @@ function mvClusterRows(combos, D, note, score){
     const bySum = {}; g.members.forEach(o=>{ const t = o.d[0]+o.d[1]+o.d[2]; bySum[t] = (bySum[t]||0)+1; });
     const sums = Object.keys(bySum).map(Number).sort((a,b)=>a-b);
     return `<div style="border:1px solid ${i===0?'#2dd4bf':'#333'};border-radius:6px;padding:4px 8px;margin:4px 0;line-height:1.8;">`
-      + `<div style="font-size:12px;">中心 <b style="color:#2dd4bf;font-size:15px;">${g.center}</b>　和${g.sum}　${score?`<span style="color:#f59e0b;font-size:11px;">两${score(g.center)}</span>　`:''}${note(`相似号 ${g.members.length}/${g.size}`+(g.hasCenter?'':'，中心号本身没出现'))}</div>`
+      + `<div style="font-size:12px;">中心 <b style="color:#2dd4bf;font-size:15px;">${g.center}</b>　和${g.sum}　${note(`相似号 ${g.members.length}/${g.size}`+(g.hasCenter?'':'，中心号本身没出现'))}</div>`
       + `<div>${g.members.map(o=>`<span style="display:inline-block;white-space:nowrap;margin:0 9px 0 0;"><b>${o.num}</b>${note(o.num===g.center?' 中心':' '+change(g.center,o.num))}</span>`).join('')}</div>`
       + `<div style="color:#888;">和值围绕 <b style="color:#f59e0b;">${g.sum}</b>：${sums.map(t=>`<span style="white-space:nowrap;margin-right:9px;color:#ccc;">和${t}×${bySum[t]}</span>`).join('')}</div></div>`;
   }).join('') || `<div>${note('没有彼此相似的号码')}</div>`;
   if(R.loose.length) h += `<div style="margin:4px 0;line-height:1.8;">${note('零散（跟谁都不相似）：')} ${R.loose.join(' ')}</div>`;
   return h;
-}
-/* 两号共现（不分位置）：各版本次数相加。号码的"两N" = 它包含的各个两数组合的次数之和（相同组合只算一次，如 414 = 1-4 + 4-4） */
-const mvKey2 = (x,y) => [Number(x),Number(y)].sort((a,b)=>a-b).join('-');
-function mvPair2(verLists){
-  const m = {};
-  verLists.forEach(list=>{
-    const seen = new Set();
-    (list||[]).forEach(p=>{
-      const d = String(p[0]).split('-'); if(d.length !== 2) return;
-      const k = mvKey2(d[0], d[1]), o = m[k] || (m[k] = {k, count:0, vers:0});
-      o.count += Number(p[1])||0;
-      if(!seen.has(k)){ o.vers++; seen.add(k); }
-    });
-  });
-  const list = Object.values(m).sort((a,b)=> b.count-a.count || b.vers-a.vers || a.k.localeCompare(b.k));
-  const score = num => [...new Set([mvKey2(num[0],num[1]), mvKey2(num[0],num[2]), mvKey2(num[1],num[2])])].reduce((t,k)=>t+(m[k]?m[k].count:0), 0);
-  return {list, score};
 }
 function mvRefresh(){
   const host = document.getElementById('mvHost'); if(!host) return;
@@ -3447,7 +3442,7 @@ async function mvRun(){
   if(!files.length){ out.innerHTML = '<span style="color:#f59e0b;">先勾选要读取的版本</span>'; return; }
   out.innerHTML = '读取中…';
   window._mvCache = window._mvCache || {};
-  const ok = [], ok2 = [], bad = [];
+  const ok = [], bad = [];
   await Promise.all(files.map(async f=>{
     try{
       if(!window._mvCache[f]){
@@ -3457,23 +3452,19 @@ async function mvRun(){
       }
       const lst = window._mvCache[f]?.results?.['3d']?.sampled_stats?.pos_pair_top || [];
       ok.push(lst);
-      ok2.push(window._mvCache[f]?.results?.['3d']?.sampled_stats?.pair_top || []);
     }catch(e){ bad.push(f); }
   }));
   const R = mvMerge(ok, !!document.getElementById('mvMin2')?.checked);
-  const D2 = mvPair2(ok2);
-  R.combos.sort((x,y)=> y.k-x.k || D2.score(y.num)-D2.score(x.num) || y.sum-x.sum || x.num.localeCompare(y.num));   // ×次数相同时，两号共现多的排前
   const note = t => `<span style="color:#666;font-size:9px;">${t}</span>`;
   const row = (lab, inner) => `<div style="display:flex;gap:6px;margin:3px 0;align-items:baseline;"><div style="flex:0 0 42px;color:#888;">${lab}</div><div style="flex:1;min-width:0;line-height:1.8;">${inner}</div></div>`;
   const pairChips = R.pairs.map(p=>`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${p.label}<span style="color:#2dd4bf;font-weight:600;">×${p.count}</span>${note('·'+p.vers+'版')}</span>`).join('');
-  const comboChips = R.combos.map(o=>`<span title="${o.src.slice(0,6).join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}${D2.score(o.num)?`<span style="color:#f59e0b;font-size:9px;font-weight:400;"> 两${D2.score(o.num)}</span>`:''}</span>`).join('');
-  const two = D2.list.map(p=>`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${p.k}<span style="color:#f59e0b;font-weight:600;">×${p.count}</span>${note('·'+p.vers+'版')}</span>`).join('');
+  const comboChips = R.combos.map(o=>`<span title="${o.src.slice(0,6).join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`).join('');
   let h = `<div style="background:#1a1a2e;border-radius:6px;padding:3px 8px;">`
     + row('读取', `${ok.length}/${files.length} 个版本` + (bad.length?`<span style="color:#ef4444;">　${bad.length}个读取失败</span>`:''))
-    + row('两号共现', two || note('无'))
     + row('合并共现', (pairChips || note('无')) + (R.pairs.length ? note(`共${R.pairs.length}组`) : ''))
     + row('组合号码', (comboChips || note('无')) + (R.combos.length ? note(`共${R.combos.length}个`) : ''))
-    + mvClusterRows(R.combos, Number(window._mvDist)||1, note, D2.score)
+    + row('组合两共', comboPairChips(R.combos) || note('无重复出现的两号'))
+    + mvClusterRows(R.combos, Number(window._mvDist)||1, note)
     + `</div>`;
   window._mvOutHtml = h; out.innerHTML = h;
 }
