@@ -2899,6 +2899,15 @@ function comboPairChips(combos){
   return Object.entries(m).filter(e=>e[1].length>=2).sort((a,b)=> b[1].length-a[1].length || a[0].localeCompare(b[0]))
     .map(([k,v])=>`<span title="${v.join(' ')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${k}<span style="color:#f59e0b;font-weight:600;">×${v.length}</span></span>`).join('');
 }
+/* 组合号码各位出现过的数字：次数多的排前（次数相同按数字从小到大），只用顺序表示权重 */
+function comboPosDigits(combos){
+  return ['百位','十位','个位'].map((name,i)=>{
+    const c = {};
+    combos.forEach(o=>{ const d = o.num[i]; c[d] = (c[d]||0) + 1; });
+    const list = Object.keys(c).sort((a,b)=> c[b]-c[a] || a-b).join('');
+    return `<span style="white-space:nowrap;margin-right:14px;">${name}<b style="margin-left:4px;font-size:13px;letter-spacing:2px;">${list}</b></span>`;
+  }).join('');
+}
 /* 3D采样注的频率统计卡片：显示在"推荐/采样"两栏下方，数据来自RL脚本返回的 sampled_stats。
    每个统计项做成不可拆分的小块(nowrap)：一行放不下时整块换到下一行，不会把"3-7×4"从中间断开。 */
 function renderD3SampleStats(st, shownCount){
@@ -2933,6 +2942,7 @@ function renderD3SampleStats(st, shownCount){
     if(combos.length){
       const chipC = o => `<span title="${o.src.join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`;
       h += row('组合号码', combos.map(chipC).join('') + note(`共${combos.length}个`));
+      h += row('定位', comboPosDigits(combos));
       h += row('组合两共', comboPairChips(combos) || note('无重复出现的两号'));
     }
   }
@@ -3463,6 +3473,7 @@ async function mvRun(){
     + row('读取', `${ok.length}/${files.length} 个版本` + (bad.length?`<span style="color:#ef4444;">　${bad.length}个读取失败</span>`:''))
     + row('合并共现', (pairChips || note('无')) + (R.pairs.length ? note(`共${R.pairs.length}组`) : ''))
     + row('组合号码', (comboChips || note('无')) + (R.combos.length ? note(`共${R.combos.length}个`) : ''))
+    + (R.combos.length ? row('定位', comboPosDigits(R.combos)) : '')
     + row('组合两共', comboPairChips(R.combos) || note('无重复出现的两号'))
     + mvClusterRows(R.combos, Number(window._mvDist)||1, note)
     + `</div>`;
