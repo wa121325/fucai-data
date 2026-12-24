@@ -3351,11 +3351,12 @@ function mvMerge(verPairs, min2){
   return {pairs, combos: gtComboNums(pairs)};
 }
 /* 组合号码聚类：找"中心号"——这些号码主要围绕哪一注在微调变形。
-   距离 = 三个位置数字差的绝对值之和；D=1 即只动一位±1（123 的相似号：023/223/113/133/122/124）。
+   距离 = 三个位置数字在 0~9 圆环上的步数之和（0 与 9 相邻）；D=1 即只动一位±1（123 的相似号：023/223/113/133/122/124）。
    做法：000~999 每个号都试着当中心，取周围号码最多的那个；拿走它这一组后，在剩下的号里继续找下一个中心 */
 function mvCluster(combos, D){
   const dg = x => [Number(x[0]), Number(x[1]), Number(x[2])];
-  const dist = (a,b) => Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]);
+  const ring = (x,y) => { const v = Math.abs(x-y); return Math.min(v, 10-v); };     // 0~9 首尾相接：0 的两边是 1 和 9
+  const dist = (a,b) => ring(a[0],b[0]) + ring(a[1],b[1]) + ring(a[2],b[2]);
   const all = []; for(let n=0;n<1000;n++){ const x = String(n).padStart(3,'0'); all.push({num:x, d:dg(x)}); }
   let rest = combos.map(o=>({num:o.num, k:o.k, d:dg(o.num)}));
   const clusters = [];
@@ -3382,7 +3383,7 @@ function mvCluster(combos, D){
 }
 function mvClusterRows(combos, D, note){
   const R = mvCluster(combos, D), P = ['百','十','个'];
-  const change = (c,n) => [0,1,2].map(i=>{ const v = Number(n[i])-Number(c[i]); return v ? `${P[i]}${v>0?'+':''}${v}` : ''; }).join('');
+  const change = (c,n) => [0,1,2].map(i=>{ const v = (Number(n[i])-Number(c[i])+15)%10-5; return v ? `${P[i]}${v>0?'+':''}${v}` : ''; }).join('');
   let h = `<div style="margin:8px 0 3px;color:#888;">聚类（围绕中心号的微调变形）：</div>`;
   h += R.clusters.map((g,i)=>{
     const bySum = {}; g.members.forEach(o=>{ const t = o.d[0]+o.d[1]+o.d[2]; bySum[t] = (bySum[t]||0)+1; });
