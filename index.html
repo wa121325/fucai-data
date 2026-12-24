@@ -3350,32 +3350,50 @@ function mvMerge(verPairs, min2){
   pairs.sort((x,y)=> y.vers-x.vers || y.count-x.count || x.label.localeCompare(y.label));
   return {pairs, combos: gtComboNums(pairs)};
 }
-/* 组合号码的和值分析：按每个号码的「×次数」加权。集中区间 = 能装下约一半/八成权重的最窄和值段；
-   括号里的"理论"是 1000 个直选号本来的同样区间，用来对照：两者差不多就说明和值上没有特别的偏向 */
-function mvWindow(w, frac){
-  const T = w.reduce((a,b)=>a+b,0); let best = null;
-  for(let lo=0; lo<w.length; lo++){ let m = 0;
-    for(let hi=lo; hi<w.length; hi++){ m += w[hi];
-      if(m >= T*frac - 1e-9){ if(!best || hi-lo < best.hi-best.lo || (hi-lo === best.hi-best.lo && m > best.m)) best = {lo,hi,m}; break; }
+/* 组合号码聚类：找"中心号"——这些号码主要围绕哪一注在微调变形。
+   距离 = 三个位置数字差的绝对值之和；D=1 即只动一位±1（123 的相似号：023/223/113/133/122/124）。
+   做法：000~999 每个号都试着当中心，取周围号码最多的那个；拿走它这一组后，在剩下的号里继续找下一个中心 */
+function mvCluster(combos, D){
+  const dg = x => [Number(x[0]), Number(x[1]), Number(x[2])];
+  const dist = (a,b) => Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]);
+  const all = []; for(let n=0;n<1000;n++){ const x = String(n).padStart(3,'0'); all.push({num:x, d:dg(x)}); }
+  let rest = combos.map(o=>({num:o.num, k:o.k, d:dg(o.num)}));
+  const clusters = [];
+  while(rest.length > 1){
+    const own = new Map(rest.map(o=>[o.num,o.k]));
+    let best = null;
+    for(const c of all){
+      let cnt = 0, w = 0, ds = 0;
+      for(const o of rest){ const x = dist(c.d, o.d); if(x <= D){ cnt++; w += o.k; ds += x; } }
+      if(cnt < 2) continue;
+      const key = [cnt, w, -ds, own.get(c.num)||0];        // 依次比：相似号个数、×次数合计、离中心更近、中心号自己出现过
+      let better = !best;
+      for(let i=0; !better && i<key.length; i++){ if(key[i] !== best.key[i]){ better = key[i] > best.key[i]; break; } }
+      if(better) best = {c, key};
     }
+    if(!best) break;
+    const c = best.c;
+    const members = rest.filter(o=>dist(c.d,o.d)<=D).sort((x,y)=>dist(c.d,x.d)-dist(c.d,y.d) || x.num.localeCompare(y.num));
+    clusters.push({center:c.num, sum:c.d[0]+c.d[1]+c.d[2], hasCenter:own.has(c.num), members,
+                   size: all.filter(x=>dist(c.d,x.d)<=D).length});      // 这个中心周围一共有几个号（用来看占了几成）
+    rest = rest.filter(o=>dist(c.d,o.d)>D);
   }
-  return best ? {lo:best.lo, hi:best.hi, pct:Math.round(best.m/T*100)} : null;
+  return {clusters, loose: rest.map(o=>o.num).sort()};
 }
-function mvSumStat(combos){
-  const w = new Array(28).fill(0), th = new Array(28).fill(0);
-  combos.forEach(o=>{ w[[...o.num].reduce((a,c)=>a+Number(c),0)] += o.k; });
-  for(let n=0;n<1000;n++) th[Math.floor(n/100) + Math.floor(n/10)%10 + n%10]++;
-  const T = w.reduce((a,b)=>a+b,0); if(!T) return null;
-  const hit = w.map((v,i)=>v?i:-1).filter(i=>i>=0);
-  return {w, min:hit[0], max:hit[hit.length-1], avg:w.reduce((a,v,i)=>a+v*i,0)/T,
-          half:mvWindow(w,0.5), most:mvWindow(w,0.8), thHalf:mvWindow(th,0.5), thMost:mvWindow(th,0.8)};
-}
-function mvSumRows(combos, row, note){
-  const S = mvSumStat(combos); if(!S) return '';
-  const rg = x => `<b style="color:#2dd4bf;">${x.lo}~${x.hi}</b>`;
-  return row('和值范围', `${S.min}~${S.max}　${note('加权平均 '+S.avg.toFixed(1))}`)
-    + row('集中区间', `约一半 ${rg(S.half)} ${note(`占${S.half.pct}%（理论 ${S.thHalf.lo}~${S.thHalf.hi}）`)}<br>约八成 ${rg(S.most)} ${note(`占${S.most.pct}%（理论 ${S.thMost.lo}~${S.thMost.hi}）`)}`)
-    + row('和值分布', S.w.map((v,i)=>v?`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">和${i}<span style="color:#2dd4bf;font-weight:600;">×${v}</span></span>`:'').join(''));
+function mvClusterRows(combos, D, note){
+  const R = mvCluster(combos, D), P = ['百','十','个'];
+  const change = (c,n) => [0,1,2].map(i=>{ const v = Number(n[i])-Number(c[i]); return v ? `${P[i]}${v>0?'+':''}${v}` : ''; }).join('');
+  let h = `<div style="margin:8px 0 3px;color:#888;">聚类（围绕中心号的微调变形）：</div>`;
+  h += R.clusters.map((g,i)=>{
+    const bySum = {}; g.members.forEach(o=>{ const t = o.d[0]+o.d[1]+o.d[2]; bySum[t] = (bySum[t]||0)+1; });
+    const sums = Object.keys(bySum).map(Number).sort((a,b)=>a-b);
+    return `<div style="border:1px solid ${i===0?'#2dd4bf':'#333'};border-radius:6px;padding:4px 8px;margin:4px 0;line-height:1.8;">`
+      + `<div style="font-size:12px;">中心 <b style="color:#2dd4bf;font-size:15px;">${g.center}</b>　和${g.sum}　${note(`相似号 ${g.members.length}/${g.size}`+(g.hasCenter?'':'，中心号本身没出现'))}</div>`
+      + `<div>${g.members.map(o=>`<span style="display:inline-block;white-space:nowrap;margin:0 9px 0 0;"><b>${o.num}</b>${note(o.num===g.center?' 中心':' '+change(g.center,o.num))}</span>`).join('')}</div>`
+      + `<div style="color:#888;">和值围绕 <b style="color:#f59e0b;">${g.sum}</b>：${sums.map(t=>`<span style="white-space:nowrap;margin-right:9px;color:#ccc;">和${t}×${bySum[t]}</span>`).join('')}</div></div>`;
+  }).join('') || `<div>${note('没有彼此相似的号码')}</div>`;
+  if(R.loose.length) h += `<div style="margin:4px 0;line-height:1.8;">${note('零散（跟谁都不相似）：')} ${R.loose.join(' ')}</div>`;
+  return h;
 }
 function mvRefresh(){
   const host = document.getElementById('mvHost'); if(!host) return;
@@ -3394,6 +3412,7 @@ function mvRefresh(){
     + `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0;font-size:11px;color:#ccc;">`
     +   `<button type="button" style="${btn}" onclick="mvPick('today')">选今天</button><button type="button" style="${btn}" onclick="mvPick('all')">全选</button>`
     +   `<label><input type="checkbox" id="mvMin2" ${window._mvMin2?'checked':''} onchange="window._mvMin2=this.checked"> 只用≥2个版本都出现的共现</label>`
+    +   `<label>相似度 <select onchange="window._mvDist=Number(this.value); if(window._mvOutHtml) mvRun();" style="font-size:11px;background:#1a1a2e;color:#ccc;border:1px solid #888;border-radius:6px;"><option value="1" ${window._mvDist===2?'':'selected'}>只动一位±1</option><option value="2" ${window._mvDist===2?'selected':''}>总共差2以内</option></select></label>`
     +   `<button type="button" style="${btn}border-color:#2dd4bf;color:#2dd4bf;" onclick="mvRun()">读取并组合</button></div>`
     + `<div id="mvOut" style="font-size:10px;color:#ccc;">${window._mvOutHtml||''}</div></details>`;
 }
@@ -3431,7 +3450,7 @@ async function mvRun(){
     + row('读取', `${ok.length}/${files.length} 个版本` + (bad.length?`<span style="color:#ef4444;">　${bad.length}个读取失败</span>`:''))
     + row('合并共现', (pairChips || note('无')) + (R.pairs.length ? note(`共${R.pairs.length}组`) : ''))
     + row('组合号码', (comboChips || note('无')) + (R.combos.length ? note(`共${R.combos.length}个`) : ''))
-    + mvSumRows(R.combos, row, note)
+    + mvClusterRows(R.combos, Number(window._mvDist)||1, note)
     + `</div>`;
   window._mvOutHtml = h; out.innerHTML = h;
 }
