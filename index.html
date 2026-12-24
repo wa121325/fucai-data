@@ -2918,10 +2918,10 @@ function renderD3SampleStats(st, shownCount){
   h += row('两号共现', pairs);
   h += row('位置共现', posPairs);
   { // 组合号码：把上面的位置共现两两拼成新的三位号
-    const combos = gtComboNums(st.pos_pair_top), LIM = 36;
+    const combos = gtComboNums(st.pos_pair_top);
     if(combos.length){
       const chipC = o => `<span title="${o.src.join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`;
-      h += row('组合号码', combos.slice(0,LIM).map(chipC).join('') + (combos.length>LIM ? note(`共${combos.length}个，仅列前${LIM}个`) : ''));
+      h += row('组合号码', combos.map(chipC).join('') + note(`共${combos.length}个`));
     }
   }
   h += row('和值', (st.sum_count||[]).map(p=>chip(p[0],p[1],false)).join(''));
@@ -3350,6 +3350,33 @@ function mvMerge(verPairs, min2){
   pairs.sort((x,y)=> y.vers-x.vers || y.count-x.count || x.label.localeCompare(y.label));
   return {pairs, combos: gtComboNums(pairs)};
 }
+/* 组合号码的和值分析：按每个号码的「×次数」加权。集中区间 = 能装下约一半/八成权重的最窄和值段；
+   括号里的"理论"是 1000 个直选号本来的同样区间，用来对照：两者差不多就说明和值上没有特别的偏向 */
+function mvWindow(w, frac){
+  const T = w.reduce((a,b)=>a+b,0); let best = null;
+  for(let lo=0; lo<w.length; lo++){ let m = 0;
+    for(let hi=lo; hi<w.length; hi++){ m += w[hi];
+      if(m >= T*frac - 1e-9){ if(!best || hi-lo < best.hi-best.lo || (hi-lo === best.hi-best.lo && m > best.m)) best = {lo,hi,m}; break; }
+    }
+  }
+  return best ? {lo:best.lo, hi:best.hi, pct:Math.round(best.m/T*100)} : null;
+}
+function mvSumStat(combos){
+  const w = new Array(28).fill(0), th = new Array(28).fill(0);
+  combos.forEach(o=>{ w[[...o.num].reduce((a,c)=>a+Number(c),0)] += o.k; });
+  for(let n=0;n<1000;n++) th[Math.floor(n/100) + Math.floor(n/10)%10 + n%10]++;
+  const T = w.reduce((a,b)=>a+b,0); if(!T) return null;
+  const hit = w.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  return {w, min:hit[0], max:hit[hit.length-1], avg:w.reduce((a,v,i)=>a+v*i,0)/T,
+          half:mvWindow(w,0.5), most:mvWindow(w,0.8), thHalf:mvWindow(th,0.5), thMost:mvWindow(th,0.8)};
+}
+function mvSumRows(combos, row, note){
+  const S = mvSumStat(combos); if(!S) return '';
+  const rg = x => `<b style="color:#2dd4bf;">${x.lo}~${x.hi}</b>`;
+  return row('和值范围', `${S.min}~${S.max}　${note('加权平均 '+S.avg.toFixed(1))}`)
+    + row('集中区间', `约一半 ${rg(S.half)} ${note(`占${S.half.pct}%（理论 ${S.thHalf.lo}~${S.thHalf.hi}）`)}<br>约八成 ${rg(S.most)} ${note(`占${S.most.pct}%（理论 ${S.thMost.lo}~${S.thMost.hi}）`)}`)
+    + row('和值分布', S.w.map((v,i)=>v?`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">和${i}<span style="color:#2dd4bf;font-weight:600;">×${v}</span></span>`:'').join(''));
+}
 function mvRefresh(){
   const host = document.getElementById('mvHost'); if(!host) return;
   // 只列这次真正训练了 3D 的版本（"沿用"的版本数据和上一个一样，重复读没意义）
@@ -3398,13 +3425,13 @@ async function mvRun(){
   const R = mvMerge(ok, !!document.getElementById('mvMin2')?.checked);
   const note = t => `<span style="color:#666;font-size:9px;">${t}</span>`;
   const row = (lab, inner) => `<div style="display:flex;gap:6px;margin:3px 0;align-items:baseline;"><div style="flex:0 0 42px;color:#888;">${lab}</div><div style="flex:1;min-width:0;line-height:1.8;">${inner}</div></div>`;
-  const PL = 30, CL = 60;
-  const pairChips = R.pairs.slice(0,PL).map(p=>`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${p.label}<span style="color:#2dd4bf;font-weight:600;">×${p.count}</span>${note('·'+p.vers+'版')}</span>`).join('');
-  const comboChips = R.combos.slice(0,CL).map(o=>`<span title="${o.src.slice(0,6).join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`).join('');
+  const pairChips = R.pairs.map(p=>`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${p.label}<span style="color:#2dd4bf;font-weight:600;">×${p.count}</span>${note('·'+p.vers+'版')}</span>`).join('');
+  const comboChips = R.combos.map(o=>`<span title="${o.src.slice(0,6).join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`).join('');
   let h = `<div style="background:#1a1a2e;border-radius:6px;padding:3px 8px;">`
     + row('读取', `${ok.length}/${files.length} 个版本` + (bad.length?`<span style="color:#ef4444;">　${bad.length}个读取失败</span>`:''))
-    + row('合并共现', (pairChips || note('无')) + (R.pairs.length>PL ? note(`共${R.pairs.length}组，仅列前${PL}组`) : ''))
-    + row('组合号码', (comboChips || note('无')) + (R.combos.length>CL ? note(`共${R.combos.length}个，仅列前${CL}个`) : ''))
+    + row('合并共现', (pairChips || note('无')) + (R.pairs.length ? note(`共${R.pairs.length}组`) : ''))
+    + row('组合号码', (comboChips || note('无')) + (R.combos.length ? note(`共${R.combos.length}个`) : ''))
+    + mvSumRows(R.combos, row, note)
     + `</div>`;
   window._mvOutHtml = h; out.innerHTML = h;
 }
