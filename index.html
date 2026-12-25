@@ -489,6 +489,8 @@
     position:relative; z-index:2;
   }
   td.gtHi > div:first-of-type{ color:#fde047 !important; text-shadow:0 0 6px rgba(253,224,71,.9); }
+  /* 多版本组合号码的次数/总数：只显示，不进入复制内容 */
+  .noCopy::after{ content:attr(data-t); }
   footer.credit{
     text-align:center;
     font-size:12px;
@@ -3468,11 +3470,11 @@ async function mvRun(){
   const note = t => `<span style="color:#666;font-size:9px;">${t}</span>`;
   const row = (lab, inner) => `<div style="display:flex;gap:6px;margin:3px 0;align-items:baseline;"><div style="flex:0 0 42px;color:#888;">${lab}</div><div style="flex:1;min-width:0;line-height:1.8;">${inner}</div></div>`;
   const pairChips = R.pairs.map(p=>`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;">${p.label}<span style="color:#2dd4bf;font-weight:600;">×${p.count}</span>${note('·'+p.vers+'版')}</span>`).join('');
-  const comboChips = R.combos.map(o=>`<span title="${o.src.slice(0,6).join('　')}" style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;font-weight:600;">${o.num}${o.k>1?`<span style="color:#2dd4bf;">×${o.k}</span>`:''}</span>`).join('');
+  const comboChips = R.combos.map(o=>`<span title="${o.src.slice(0,6).join('　')}" style="display:inline-block;white-space:nowrap;margin:0 5px 0 0;font-weight:600;">${o.num}${o.k>1?`<span class="noCopy" data-t="×${o.k}" style="color:#2dd4bf;"></span>`:''}</span>`).join(' ');   // 号码之间是真实空格，复制出来是「414 214 814」
   let h = `<div style="background:#1a1a2e;border-radius:6px;padding:3px 8px;">`
     + row('读取', `${ok.length}/${files.length} 个版本` + (bad.length?`<span style="color:#ef4444;">　${bad.length}个读取失败</span>`:''))
     + row('合并共现', (pairChips || note('无')) + (R.pairs.length ? note(`共${R.pairs.length}组`) : ''))
-    + row('组合号码', (comboChips || note('无')) + (R.combos.length ? note(`共${R.combos.length}个`) : ''))
+    + row('组合号码', (comboChips || note('无')) + (R.combos.length ? ` <span class="noCopy" data-t="共${R.combos.length}个" style="color:#666;font-size:9px;"></span>` : ''))
     + (R.combos.length ? row('定位', comboPosDigits(R.combos)) : '')
     + row('组合两共', comboPairChips(R.combos) || note('无重复出现的两号'))
     + mvClusterRows(R.combos, Number(window._mvDist)||1, note)
