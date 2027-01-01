@@ -3206,7 +3206,7 @@ function renderGroupTable(gt, rlGame, consCid){
   } else picks = `<div style="font-size:11px;color:#999;margin:4px 0;">没有共识和采样同时偏向的号码，今天不标最可能出现的号。</div>`;
 
   const btnStyle = 'font-size:11px;padding:3px 10px;border:1px solid #7c3aed;border-radius:6px;cursor:pointer;margin-right:6px;';
-  return `<details ${consCid?`data-cons="${consCid}"`:''} style="margin:8px 0;border:1px solid #333;border-radius:8px;padding:4px 8px;"><summary style="cursor:pointer;font-size:12px;color:#aaa;">🧩 和数值号码分区表（组选号码 · 共识概率×RL采样${gt.n_sampled||0}注联合信号，点开查看）</summary>`
+  return `<details class="gtBox" ${consCid?`data-cons="${consCid}"`:''} style="margin:8px 0;border:1px solid #333;border-radius:8px;padding:4px 8px;"><summary style="cursor:pointer;font-size:12px;color:#aaa;">🧩 和数值号码分区表（组选号码 · 共识概率×RL采样${gt.n_sampled||0}注联合信号，点开查看）</summary>`
     + `<div data-nodl="1" style="margin:6px 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">`
     +   `<button id="${gid}_btn_a" onclick="gtSwitch('${gid}','a')" style="${btnStyle}background:#7c3aed;color:#fff;">分区显示</button>`
     +   `<button id="${gid}_btn_b" onclick="gtSwitch('${gid}','b')" style="${btnStyle}background:transparent;color:#aaa;">合并全表（${mergedTotal}个号）</button>`
@@ -3349,7 +3349,7 @@ async function initRlVersions(repo){
   h+=`</select> <span id="rlVersionNote" style="color:#888;"></span>`;
   bar.innerHTML=h; bar.style.display='block';
   document.getElementById('rlVersionSel').addEventListener('change', e=>switchRlVersion(e.target.value));
-  try{ mvRefresh(); }catch(e){ console.error('多版本面板', e); }
+  try{ mvRefresh(); gtVerCount(); }catch(e){ console.error('多版本面板', e); }
 }
 /* ═══ 多版本位置共现 → 组合号码（只是多版本的合并查看；单个版本自己的「组合号码」照旧） ═══
    读取勾选的多个 RL 历史版本 → 把各版本 3D 的位置共现合并成一个池子 → 再两两拼成新的三位号。 */
@@ -3420,6 +3420,54 @@ function mvClusterRows(combos, D, note){
   if(R.loose.length) h += `<div style="margin:4px 0;line-height:1.8;">${note('零散（跟谁都不相似）：')} ${R.loose.join(' ')}</div>`;
   return h;
 }
+/* 多版本组选覆盖次数 → 标进和数值号码分区表。
+   版本范围 = 多版本面板里勾选的版本（默认最新那天的全部）；每个版本的组选覆盖(组六+组三)里含某号记 1 次 */
+let _gtVerSeq = 0;
+async function gtVerCount(){
+  const seq = ++_gtVerSeq;
+  if(!document.querySelector('details.gtBox')) return;
+  const vs = (window._rlVers||[]).filter(v=>!v.games || (v.games['3d'] && !v.games['3d'].skipped));
+  if(!vs.length) return;
+  if(!window._mvChecked){
+    const newest = vs.reduce((a,v)=> String(v.time)>String(a.time) ? v : a);
+    window._mvChecked = new Set(vs.filter(v=>v.date===newest.date).map(v=>v.file));
+  }
+  window._mvCache = window._mvCache || {};
+  const cnt = {}; let used = 0, bad = 0;
+  await Promise.all([...window._mvChecked].map(async f=>{
+    try{
+      if(!window._mvCache[f]){
+        const r = await fetch(`https://raw.githubusercontent.com/${_rlRepo}/main/rl_archive/${f}`);
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        window._mvCache[f] = await r.json();
+      }
+      const bets = window._mvCache[f]?.results?.['3d']?.consensus?.group_cover?.bets;
+      if(!bets?.length) return;
+      used++;
+      new Set(bets.map(b=>b.digits.map(Number).sort((a,c)=>a-c).join(''))).forEach(k=>{ cnt[k] = (cnt[k]||0) + 1; });
+    }catch(e){ bad++; }
+  }));
+  const det = document.querySelector('details.gtBox');
+  if(seq !== _gtVerSeq || !det) return;                     // 期间又改了勾选/重新渲染：以最后一次为准
+  det.querySelectorAll('.verCnt, .gtVerLine').forEach(x=>x.remove());
+  if(!used && !bad) return;
+  det.querySelectorAll('td[data-d]').forEach(td=>{
+    const n = cnt[td.dataset.d]; if(!n) return;
+    const d = document.createElement('div');
+    d.className = 'verCnt';
+    d.style.cssText = 'font-size:9px;font-weight:700;color:#111;background:#f472b6;border-radius:3px;margin-top:1px;';
+    d.textContent = '版' + n;
+    td.appendChild(d);
+  });
+  const chips = Object.entries(cnt).sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0]))
+    .map(([k,n])=>`<span style="display:inline-block;white-space:nowrap;margin:0 8px 0 0;color:#ddd;">${k}<span style="color:#f472b6;font-weight:700;">×${n}</span></span>`).join(' ');
+  const line = document.createElement('div');
+  line.className = 'gtVerLine';
+  line.style.cssText = 'font-size:11px;line-height:1.8;margin:4px 0;';
+  line.innerHTML = `<div style="color:#f472b6;">多版本组选覆盖（${used}个版本，表里标「版n」）${bad?`<span style="color:#ef4444;">　${bad}个读取失败</span>`:''}：</div><div>${chips}</div>`;
+  const after = det.querySelector('div[id$="_b"]');   // 只匹配表格容器（切换按钮的 id 也以 _b 结尾）
+  if(after) after.insertAdjacentElement('afterend', line); else det.appendChild(line);
+}
 function mvRefresh(){
   const host = document.getElementById('mvHost'); if(!host) return;
   // 只列这次真正训练了 3D 的版本（"沿用"的版本数据和上一个一样，重复读没意义）
@@ -3441,12 +3489,13 @@ function mvRefresh(){
     +   `<button type="button" style="${btn}border-color:#2dd4bf;color:#2dd4bf;" onclick="mvRun()">读取并组合</button></div>`
     + `<div id="mvOut" style="font-size:10px;color:#ccc;">${window._mvOutHtml||''}</div></details>`;
 }
-function mvToggle(cb){ if(!window._mvChecked) window._mvChecked=new Set(); cb.checked ? window._mvChecked.add(cb.dataset.f) : window._mvChecked.delete(cb.dataset.f); }
+function mvToggle(cb){ if(!window._mvChecked) window._mvChecked=new Set(); cb.checked ? window._mvChecked.add(cb.dataset.f) : window._mvChecked.delete(cb.dataset.f); gtVerCount(); }
 function mvPick(mode){
   const vs = (window._rlVers||[]).filter(v=>!v.games || (v.games['3d'] && !v.games['3d'].skipped)); if(!vs.length) return;
   const newest = vs.reduce((a,v)=> String(v.time)>String(a.time) ? v : a);
   window._mvChecked = new Set(vs.filter(v=> mode==='all' || v.date===newest.date).map(v=>v.file));
   document.querySelectorAll('#mvHost input[data-f]').forEach(c=>{ c.checked = window._mvChecked.has(c.dataset.f); });
+  gtVerCount();
 }
 async function mvRun(){
   const out = document.getElementById('mvOut'); if(!out) return;
@@ -3835,7 +3884,7 @@ function renderDLResult(dlResult){
 
   try{ html += renderDistillBlock(window._distill); }catch(e){ console.error('蒸馏块', e); }
   el.innerHTML = html || '<div class="status">暂无DL/RL结果（请先运行 kaggle_lstm_tfm.py 和 kaggle_rl_daily.py）</div>';
-  try{ mvRefresh(); }catch(e){ console.error('多版本面板', e); }
+  try{ mvRefresh(); gtVerCount(); }catch(e){ console.error('多版本面板', e); }
   { const _bar=document.getElementById('rlVersionBar'), _slot=document.getElementById('rlVersionSlot'); if(_bar && _slot){ _bar.style.marginBottom='0'; _slot.appendChild(_bar); } }
 }
 
